@@ -13,22 +13,78 @@ a{color:#FF8A57}a:hover{color:#FFB08C}
 </style>
 <style>html{scroll-behavior:smooth}*{box-sizing:border-box}</style>
 <style>.fx img{opacity:0;animation:fx 18s ease-in-out infinite}.fx .fx1{animation-delay:0s}.fx .fx2{animation-delay:6s}.fx .fx3{animation-delay:12s}@keyframes fx{0%{opacity:0}4%,33%{opacity:1}37%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.fx img{animation:none}.fx .fx1{opacity:1}}</style>
+<style>
+.cs-header{position:sticky;top:0;z-index:100;background:rgba(11,13,18,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #262B36}
+.cs-nav{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cs-logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:20px;letter-spacing:.04em;color:#F2F4F8;text-decoration:none;white-space:nowrap}
+.cs-logo span{color:#FF6B2C}
+.cs-links{display:flex;flex-wrap:wrap;align-items:center;gap:24px;font-size:15px}
+.cs-links a{color:#C9CFDA;text-decoration:none}
+.cs-links a:hover{color:#F2F4F8}
+.cs-cta{background:#FF6B2C;color:#0B0D12!important;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;white-space:nowrap}
+.cs-cta:hover{background:#FF8A57}
+.cs-right{display:none;align-items:center;gap:10px}
+.cs-burger{width:44px;height:44px;border:1px solid #3A4150;border-radius:10px;background:transparent;color:#F2F4F8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.cs-burger svg{width:22px;height:22px}
+.cs-burger .x{display:none}
+.cs-header.open .cs-burger .x{display:block}
+.cs-header.open .cs-burger .b{display:none}
+@media (max-width:900px){
+.cs-nav{padding:10px 16px;flex-wrap:wrap;gap:0}
+.cs-logo{font-size:17px}
+.cs-right{display:flex}
+.cs-right .cs-cta{padding:10px 14px;font-size:14px;border-radius:9px}
+.cs-links{display:none;width:100%;flex-direction:column;align-items:stretch;gap:0;padding:8px 0 6px;font-size:17px}
+.cs-header.open .cs-links{display:flex}
+.cs-links a{padding:13px 4px;border-top:1px solid #1C2029}
+.cs-links .cs-cta{display:none}
+}
+section[id]{scroll-margin-top:76px}
+</style>
+<style id="cs-mobile">
+@media (max-width:640px){
+div[style*="padding: 88px 24px"]{padding:56px 20px!important}
+div[style*="padding: 88px 24px 72px"]{padding:40px 20px 52px!important;gap:22px!important}
+div[style*="gap: 48px"]{gap:32px!important}
+div[style*="gap: 36px"]{gap:28px!important}
+/* big buttons: full width, centred */
+a[style*="padding: 16px 28px"]{flex:1 1 100%!important;align-self:stretch!important;text-align:center;padding:15px 20px!important}
+/* hero stat tiles: 2 per row */
+div[style*="flex: 1 1 200px"]{flex:1 1 calc(50% - 8px)!important;min-width:0;padding:14px 16px!important}
+div[style*="flex: 1 1 200px"] div[style*="font-size: 22px"]{font-size:17px!important;overflow-wrap:anywhere}
+/* timeline rows: horizontal dividers instead of vertical */
+div[style*="flex: 1 1 220px"]{flex:1 1 100%!important;border-right:0!important;border-bottom:1px solid #262B36;padding:14px 18px!important}
+div[style*="flex: 1 1 220px"]:last-child{border-bottom:0}
+/* organiser cards: icon above text */
+div[style*="padding: 28px; display: flex; gap: 20px; align-items: flex-start"]{flex-direction:column;padding:22px!important;gap:14px!important}
+div[style*="width: 72px; height: 72px"]{width:56px!important;height:56px!important}
+/* cards a bit tighter */
+div[style*="padding: 32px; display: flex; flex-direction: column"]{padding:22px!important}
+div[style*="border-radius: 20px; padding: 28px"]{padding:22px!important}
+img[style*="min-height: 380px"]{min-height:260px!important}
+h1{overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
 <div style="background: #0B0D12; color: #F2F4F8 ; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
 
-<header style="border-bottom: 1px solid #262B36">
-<nav aria-label="Main navigation" style="max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="#home" style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; color: #F2F4F8; text-decoration: none">CYBER <span style="color: #FF6B2C">SHPAK</span></a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
-<a href="#united" style="color: #C9CFDA; text-decoration: none">Rotaract</a>
-<a href="#charity" style="color: #C9CFDA; text-decoration: none">The charity</a>
-<a href="#entry" style="color: #C9CFDA; text-decoration: none">Entry</a>
-<a href="#prizes" style="color: #C9CFDA; text-decoration: none">Prizes</a>
-<a href="#format" style="color: #C9CFDA; text-decoration: none">Format</a>
-<a href="#organizers" style="color: #C9CFDA; text-decoration: none">Organisers</a>
-<a href="#faq" style="color: #C9CFDA; text-decoration: none">FAQ</a>
-<a href="#registration" style="background: #FF6B2C; color: #0B0D12; font-weight: 700; padding: 12px 20px; border-radius: 10px; text-decoration: none">Register your club</a>
+<header class="cs-header">
+<nav class="cs-nav" aria-label="Main navigation">
+<a href="#home" class="cs-logo">CYBER <span>SHPAK</span></a>
+<div class="cs-right">
+<a href="#registration" class="cs-cta">Register</a>
+<button class="cs-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="cs-links"><svg class="b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="cs-links" id="cs-links">
+<a href="#united">Rotaract</a>
+<a href="#charity">The charity</a>
+<a href="#entry">Entry</a>
+<a href="#prizes">Prizes</a>
+<a href="#format">Format</a>
+<a href="#organizers">Organisers</a>
+<a href="#faq">FAQ</a>
+<a href="#registration" class="cs-cta">Register your club</a>
 </div>
 </nav>
 </header>
@@ -163,7 +219,7 @@ a{color:#FF8A57}a:hover{color:#FFB08C}
 <h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 700; font-size: clamp(30px, 4vw, 44px); line-height: 1.1">Bring your club to the bracket</h2>
 <p style="margin: 0; font-size: 18px; color: #C9CFDA">Register by [DATE] via the Google Form. All tournament updates in English on the CyberShpak Discord.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href="#" style="background: #FF6B2C; color: #0B0D12; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 12px; text-decoration: none">Open the form</a>
+<a href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener" style="background: #FF6B2C; color: #0B0D12; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 12px; text-decoration: none">Open the form</a>
 <a href="#" style="border: 1px solid #3A4150; color: #F2F4F8; font-weight: 600; font-size: 17px; padding: 16px 28px; border-radius: 12px; text-decoration: none">Join the Discord</a>
 </div>
 </div>
@@ -213,5 +269,10 @@ a{color:#FF8A57}a:hover{color:#FFB08C}
 </footer>
 
 </div>
+<script>
+(function(){var h=document.querySelector('.cs-header');if(!h)return;var b=h.querySelector('.cs-burger');
+b.addEventListener('click',function(){var o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+h.querySelectorAll('.cs-links a').forEach(function(a){a.addEventListener('click',function(){h.classList.remove('open');b.setAttribute('aria-expanded','false')})});})();
+</script>
 </body>
 </html>
