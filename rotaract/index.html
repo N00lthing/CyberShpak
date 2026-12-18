@@ -2,6 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Кібер-Шпак · Пілот для ротарактівців</title>
 <meta name="claude:search" content="Ukrainian landing page inviting Rotaract clubs to a charity CS2 pilot tournament: teams play under their club name, entry is a free-amount donation for tactical medicine, prizes are CS2 knives and MVP bonuses. Dark esports-style page with a white Rotaract section.">
@@ -129,6 +131,32 @@ details[open] > p{animation:cs-in .35s ease}
 @keyframes cs-up{from{opacity:0;transform:translateY(24px)}}
 @keyframes cs-fade{from{opacity:0;transform:scale(.85)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cs-js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+<style id="cs-knife3d">
+.k3d-wrap{display:flex;flex-direction:column;gap:14px;max-width:960px;width:100%;margin:0 auto}
+.k3d-title{margin:0;text-align:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,26px)}
+.k3d{position:relative;border-radius:20px;overflow:hidden;border:1px solid #262B36;aspect-ratio:16/9;width:100%;background:radial-gradient(60% 70% at 30% 35%,rgba(255,107,44,.16),transparent 70%),radial-gradient(50% 60% at 80% 75%,rgba(61,214,196,.12),transparent 70%),#0B0D12;cursor:grab;touch-action:pan-y}
+.k3d:active{cursor:grabbing}
+.k3d-poster,.k3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.k3d-poster{object-fit:contain;transition:opacity .4s}
+.k3d.ready .k3d-poster{opacity:0;pointer-events:none}
+.k3d-canvas{animation:k3dIn .4s ease}
+@keyframes k3dIn{from{opacity:0}to{opacity:1}}
+.k3d-note{position:absolute;left:16px;bottom:14px;font-size:13px;color:#9AA3B2;pointer-events:none}
+.k3d-load{position:absolute;left:16px;right:16px;bottom:0;height:3px;background:#262B36;border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}
+.k3d.loading .k3d-load{opacity:1}.k3d.ready .k3d-load{opacity:0}
+.k3d-load i{display:block;height:100%;width:0;background:#FF6B2C;transition:width .2s}
+.k3d-pick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.k3d-card{flex:1 1 300px;background:#151821;border:1px solid #262B36;border-radius:16px;padding:18px 20px}
+.k3d-card .t{font-weight:700;font-size:17px;margin-bottom:12px}.k3d-card .t span{color:#9AA3B2;font-weight:500}
+.k3d-grp{font-size:13px;color:#9AA3B2;margin:14px 0 8px}.k3d-grp:first-child{margin-top:0}
+.k3d-sw{display:flex;flex-wrap:wrap;gap:10px}
+.k3d-sw button{width:36px;height:36px;border-radius:50%;border:2px solid #3A4150;cursor:pointer;padding:0;outline-offset:3px}
+.k3d-sw button[aria-pressed=true]{border-color:#F2F4F8;box-shadow:0 0 0 3px #FF6B2C}
+.k3d-custom{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:#C9CFDA}
+.k3d-custom input{width:44px;height:36px;border:1px solid #3A4150;border-radius:10px;background:#0B0D12;padding:2px;cursor:pointer}
+.k3d-credit{font-size:13px;color:#9AA3B2;text-align:center}.k3d-credit a{color:#3DD6C4}
+@media (max-width:640px){.k3d{aspect-ratio:4/3}}
 </style>
 </head>
 <body>
@@ -281,6 +309,37 @@ details[open] > p{animation:cs-in .35s ease}
 <p style="margin:0;color:#C9CFDA;font-size:17px">Кожен гравець команди-переможця отримує свій улюблений ніж з CS2 — пластикову копію в натуральну величину, надруковану на 3D-принтері.</p>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:12px;max-width:960px;width:100%;margin:0 auto"><div style="flex:1 1 240px;display:flex;gap:14px;align-items:flex-start;background:#151821;border:1px solid #262B36;border-radius:16px;padding:20px"><span style="flex:0 0 36px;height:36px;border-radius:50%;background:#3DD6C4;color:#0B0D12;font-weight:800;display:flex;align-items:center;justify-content:center">1</span><div><div style="font-weight:700;font-size:17px">Перемагаєте</div><div style="color:#9AA3B2;font-size:15px;margin-top:4px">Ваша п’ятірка забирає пілот.</div></div></div><div style="flex:1 1 240px;display:flex;gap:14px;align-items:flex-start;background:#151821;border:1px solid #262B36;border-radius:16px;padding:20px"><span style="flex:0 0 36px;height:36px;border-radius:50%;background:#3DD6C4;color:#0B0D12;font-weight:800;display:flex;align-items:center;justify-content:center">2</span><div><div style="font-weight:700;font-size:17px">Скидаєте нам ніж і кольори</div><div style="color:#9AA3B2;font-size:15px;margin-top:4px">Кожен пише в Discord: який ніж, колір леза і колір ручки. Кожен колір — однотонний: друкуємо різними пластиками, без фарбування.</div></div></div><div style="flex:1 1 240px;display:flex;gap:14px;align-items:flex-start;background:#151821;border:1px solid #262B36;border-radius:16px;padding:20px"><span style="flex:0 0 36px;height:36px;border-radius:50%;background:#3DD6C4;color:#0B0D12;font-weight:800;display:flex;align-items:center;justify-content:center">3</span><div><div style="font-weight:700;font-size:17px">Друкуємо і вручаємо</div><div style="color:#9AA3B2;font-size:15px;margin-top:4px">Максимум пару тижнів після фіналу — ніж у вас.</div></div></div></div>
+<div class="k3d-wrap" id="knife3d">
+<p class="k3d-title">Покрути ніж і підбери кольори</p>
+<div class="k3d" id="k3d"><img class="k3d-poster" src="../assets/karambit-poster.webp" width="1280" height="720" alt="3D-модель карамбіта: помаранчеве лезо, чорна ручка" loading="lazy" decoding="async"><div class="k3d-note">Тягни, щоб покрутити</div><div class="k3d-load"><i></i></div></div>
+<div class="k3d-pick">
+<div class="k3d-card"><div class="t">Колір леза: <span id="k3d-bn"></span></div><div class="k3d-sw" id="k3d-bs"></div></div>
+<div class="k3d-card"><div class="t">Колір ручки: <span id="k3d-hn"></span></div><div id="k3d-hs"></div><label class="k3d-custom"><input type="color" id="k3d-hc" value="#1A1C22"> Свій колір: підберемо найближчий пластик</label></div>
+</div>
+<div class="k3d-credit">3D-модель: <a href="https://makerworld.com/uk/models/1447183-karambit-knife-fidget-toy" target="_blank" rel="noopener noreferrer">Karambit knife fidget toy</a> на MakerWorld. Кольори на екрані приблизні.</div>
+</div>
+<script id="cs-knife3d-js">
+(function(){var D={"blades": [["Срібний", "#C9CFDA"], ["Чорний", "#1A1C22"], ["Білий", "#EDEFF3"], ["Помаранчевий", "#FF6B2C"], ["Бірюзовий", "#3DD6C4"], ["Червоний", "#D62B2B"], ["Синій", "#2D5BFF"], ["Жовтий", "#FFC531"], ["Фіолетовий", "#8A4DFF"], ["Зелений", "#2FB35A"]], "handles": [["Класика", [["Чорний", "#1A1C22"], ["Графітовий", "#3A3F4A"], ["Сірий", "#8A9099"], ["Білий", "#EDEFF3"], ["Пісочний", "#C8B48A"], ["Коричневий", "#6B4428"]]], ["Мілітарі", [["Оливковий", "#556B2F"], ["Хакі", "#8F8A5A"], ["Темно-зелений", "#1F4D35"], ["Койот", "#9C7A54"], ["Темно-синій", "#1C2A4A"]]], ["Яскраві", [["Помаранчевий", "#FF6B2C"], ["Червоний", "#D62B2B"], ["Бордовий", "#7A1F2B"], ["Рожевий", "#FF5FA2"], ["Фіолетовий", "#8A4DFF"], ["Синій", "#2D5BFF"], ["Блакитний", "#5FC8FF"], ["Бірюзовий", "#3DD6C4"], ["Салатовий", "#9BE23A"], ["Жовтий", "#FFC531"]]]], "own": "свій", "base": "../assets/"};
+var el=document.getElementById('k3d'),api=null,want={b:'#FF6B2C',h:'#1A1C22'};
+function mk(n,c,box,pick){var b=document.createElement('button');b.type='button';b.style.background=c;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed','false');b.dataset.c=c;b.dataset.n=n;b.addEventListener('click',function(){pick(b)});box.appendChild(b)}
+var bs=document.getElementById('k3d-bs'),bn=document.getElementById('k3d-bn');bs.className='k3d-sw';
+function pickB(b){[].forEach.call(bs.children,function(x){x.setAttribute('aria-pressed',x===b)});bn.textContent=b.dataset.n;want.b=b.dataset.c;if(api)api.setBlade(want.b)}
+D.blades.forEach(function(x){mk(x[0],x[1],bs,pickB)});
+var hs=document.getElementById('k3d-hs'),hn=document.getElementById('k3d-hn'),hc=document.getElementById('k3d-hc');
+function allH(){return hs.querySelectorAll('button')}
+function pickH(b){[].forEach.call(allH(),function(x){x.setAttribute('aria-pressed',x===b)});hn.textContent=b.dataset.n;hc.value=b.dataset.c;want.h=b.dataset.c;if(api)api.setHandle(want.h)}
+D.handles.forEach(function(g){var h=document.createElement('div');h.className='k3d-grp';h.textContent=g[0];hs.appendChild(h);var box=document.createElement('div');box.className='k3d-sw';hs.appendChild(box);g[1].forEach(function(x){mk(x[0],x[1],box,pickH)})});
+hc.addEventListener('input',function(){[].forEach.call(allH(),function(x){x.setAttribute('aria-pressed','false')});hn.textContent=D.own+' '+hc.value.toUpperCase();want.h=hc.value;if(api)api.setHandle(want.h)});
+pickB(bs.querySelector('[data-c="#FF6B2C"]'));pickH(hs.querySelector('[data-c="#1A1C22"]'));
+function gl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
+var started=false;
+function start(){if(started)return;started=true;if(!gl())return;el.classList.add('loading');var bar=el.querySelector('.k3d-load i');
+var s=document.createElement('script');s.src=D.base+'knife3d.js';s.async=true;
+s.onload=function(){api=window.CSKnife3D.mount(el,D.base+'karambit.glb',function(p){bar.style.width=Math.round(p*100)+'%'});api.setBlade(want.b);api.setHandle(want.h)};
+document.head.appendChild(s)}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();start()}},{rootMargin:'300px 0px'});io.observe(el)}else start();
+})();
+</script>
 <p style="margin:8px 0 -8px;text-align:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,26px)">Ви на наступний день після отримання:</p>
 <div style="border-radius:20px;overflow:hidden;border:1px solid #262B36;background:#0B0D12;aspect-ratio:16/9;max-width:960px;width:100%;margin:0 auto"><video src="knife.mp4" poster="knife.jpg" autoplay muted loop playsinline aria-label="Ніж з CS2 у руці: показуємо, яким буде приз" style="display:block;width:100%;height:100%;object-fit:cover"></video></div>
 </div>
