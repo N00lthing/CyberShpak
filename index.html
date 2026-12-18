@@ -42,6 +42,7 @@ a{color:#FF8A57}a:hover{color:#FFB08C}
 }
 section[id]{scroll-margin-top:76px}
 </style>
+<style id="cs-pf">.pf{position:relative;overflow:hidden;border-radius:22px;background:#13262A}.pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0!important;transform:none!important;transition:opacity 1s ease!important}.pf img.on{opacity:1!important}.pf-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;z-index:2}.pf-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:rgba(242,244,248,.45);cursor:pointer}.pf-dots button[aria-pressed="true"]{background:#3DD6C4;width:26px;border-radius:5px}@media (max-width:640px){.pf-ua{height:280px!important}}</style>
 <style id="cs-mobile">
 @media (max-width:640px){
 div[style*="padding: 88px 24px"]{padding:56px 20px!important}
@@ -250,7 +251,7 @@ details[open] > p{animation:cs-in .35s ease}
 <a href="#entry" style="border: 1px solid #3B6168; color: #F2F4F8; font-weight: 600; padding: 14px 22px; border-radius: 12px; text-decoration: none">Як задонатити</a>
 </div>
 </div>
-<img src="fund-prytula.jpg" alt="Бригада екстреної медичної допомоги біля швидкої з обладнанням від Фонду Сергія Притули" style="flex: 1 1 420px; width: 100%; min-height: 380px; max-height: 560px; object-fit: cover; border-radius: 22px; display: block">
+<div class="pf pf-ua" style="flex: 1 1 420px; width: 100%; height: 480px"><img class="on" src="fund-prytula.jpg" alt="Бригада екстреної медичної допомоги біля швидкої з обладнанням від Фонду Сергія Притули"><img src="pf-nurse.jpg" alt="Медсестра опікового відділення оглядає електродерматом, переданий фондом" loading="lazy"><img src="pf-lumify.jpg" alt="Коробки з портативними УЗД-системами Philips Lumify біля входу до лікарні" loading="lazy"><img src="pf-pharmacy.jpg" alt="Медикаменти й вироби медичного призначення від фонду та мережі аптек «Подорожник»" loading="lazy"></div>
 </div>
 </section>
 
@@ -259,7 +260,7 @@ details[open] > p{animation:cs-in .35s ease}
 <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #FF6B2C">Вхід на турнір</span>
 <h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 700; font-size: clamp(30px, 4vw, 44px); line-height: 1.1">Вхід безкоштовний.<br>Донат — за бажанням</h2>
 <p style="margin: 0; font-size: 18px; color: #C9CFDA">Участь у пілоті безкоштовна. Але ми граємо заради мети, тож закликаємо кожного задонатити на медичне обладнання для лікарень: 50 гривень чи 5 000, вирішуєш ти. Кожна гривня йде напряму на збір, ми не беремо з неї ні на призи, ні на організацію.</p>
-<a href="https://send.monobank.ua/jar/35G4rUZ9iY" target="_blank" rel="noopener" style="align-self: flex-start; background: #FF6B2C; color: #0B0D12; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 12px; text-decoration: none">Банка monobank</a>
+<a href="https://send.monobank.ua/jar/qzAqZNYw6?a=500" target="_blank" rel="noopener" style="align-self: flex-start; background: #FF6B2C; color: #0B0D12; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 12px; text-decoration: none">Банка monobank</a>
 </div>
 <ol style="flex: 1 1 420px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
 <li style="display: flex; gap: 16px; align-items: flex-start; background: #151821; border: 1px solid #262B36; border-radius: 14px; padding: 18px 20px"><span style="font-family: Unbounded, sans-serif; font-weight: 700; color: #FF6B2C">01</span><span>Зареєструй команду. Це безкоштовно.</span></li>
@@ -422,6 +423,13 @@ var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var p=e
 var io=new IntersectionObserver(function(es){var i=0;es.forEach(function(e){if(e.isIntersecting){e.target.style.setProperty('--d',Math.min(i++*0.07,0.35)+'s');e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.08});
 els.forEach(function(e){io.observe(e)});
 })();
+</script>
+<script id="cs-pf-js">
+(function(){document.querySelectorAll('.pf').forEach(function(c){var im=[].slice.call(c.querySelectorAll('img'));if(im.length<2)return;var d=document.createElement('div');d.className='pf-dots';var i=0,t=null,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+im.forEach(function(x,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(k+1)+' / '+im.length);b.addEventListener('click',function(){go(k);run()});d.appendChild(b)});c.appendChild(d);
+function go(k){im[i].classList.remove('on');d.children[i].setAttribute('aria-pressed','false');i=k;im[i].classList.add('on');d.children[i].setAttribute('aria-pressed','true')}
+function run(){if(still)return;clearInterval(t);t=setInterval(function(){go((i+1)%im.length)},5000)}
+c.addEventListener('mouseenter',function(){clearInterval(t)});c.addEventListener('mouseleave',run);go(0);run()})})();
 </script>
 </body>
 </html>

@@ -14,7 +14,6 @@ body{margin:0;background:#0B0D12}
 a{color:#FF8A57}a:hover{color:#FFB08C}
 </style>
 <style>html{scroll-behavior:smooth}*{box-sizing:border-box}</style>
-<style>.fx img{opacity:0;animation:fx 18s ease-in-out infinite}.fx .fx1{animation-delay:0s}.fx .fx2{animation-delay:6s}.fx .fx3{animation-delay:12s}@keyframes fx{0%{opacity:0}4%,33%{opacity:1}37%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.fx img{animation:none}.fx .fx1{opacity:1}}</style>
 <style>
 .cs-header{position:sticky;top:0;z-index:100;background:rgba(11,13,18,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #262B36}
 .cs-nav{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -67,6 +66,7 @@ img[style*="min-height: 380px"]{min-height:260px!important}
 h1{overflow-wrap:anywhere}
 }
 </style>
+<style id="cs-pf">.pf{position:relative;overflow:hidden;border-radius:22px;background:#13262A}.pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0!important;transform:none!important;transition:opacity 1s ease!important}.pf img.on{opacity:1!important}.pf-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;z-index:2}.pf-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:rgba(242,244,248,.45);cursor:pointer}.pf-dots button[aria-pressed="true"]{background:#3DD6C4;width:26px;border-radius:5px}@media (max-width:640px){.pf-ua{height:280px!important}}</style>
 <style id="cs-fx">
 html,body{overflow-x:clip}
 ::selection{background:#FF6B2C;color:#0B0D12}
@@ -232,7 +232,7 @@ details[open] > p{animation:cs-in .35s ease}
 <a href="#entry" style="border: 1px solid #3B6168; color: #F2F4F8; font-weight: 600; padding: 14px 22px; border-radius: 12px; text-decoration: none">How to donate</a>
 </div>
 </div>
-<div class="fx" style="flex: 0 1 440px; align-self: center; position: relative; height: 400px; max-width: 100%; border-radius: 22px; overflow: hidden; background: #13262A"><img class="fx1" src="fund-prytula.jpg" alt="An emergency medical team next to an ambulance with equipment from the Serhiy Prytula Foundation" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><img class="fx2" src="fund-prytula-2.jpg" alt="A surgeon adjusts a shadowless surgical light in an operating room" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><img class="fx3" src="fund-prytula-3.jpg" alt="A CT scanner donated by the foundation to a hospital in Kharkiv" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
+<div class="pf" style="flex: 0 1 440px; align-self: center; position: relative; height: 400px; max-width: 100%; border-radius: 22px; overflow: hidden; background: #13262A"><img class="on" src="fund-prytula.jpg" alt="An emergency medical team next to an ambulance with equipment from the Serhiy Prytula Foundation"><img src="pf-lumify.jpg" alt="Boxes of Philips Lumify portable ultrasound systems at a hospital entrance" loading="lazy"><img src="pf-nurse.jpg" alt="A burns unit nurse checks an electric dermatome donated by the foundation" loading="lazy"><img src="pf-pharmacy.jpg" alt="Boxes of medicines and medical supplies from the foundation and the Podorozhnyk pharmacy chain" loading="lazy"><img src="fund-prytula-2.jpg" alt="A surgeon adjusts a shadowless surgical light in an operating room" loading="lazy"><img src="fund-prytula-3.jpg" alt="A CT scanner donated by the foundation to a hospital in Kharkiv" loading="lazy"></div>
 </div>
 <div style="background:#13262A;border:1px solid #1E3A3F;border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;gap:16px">
 <div><div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3DD6C4">The project we support</div><div style="font-family:Unbounded,sans-serif;font-weight:700;font-size:22px;margin-top:6px">Healthcare</div></div>
@@ -257,6 +257,19 @@ details[open] > p{animation:cs-in .35s ease}
 <li style="display: flex; gap: 16px; align-items: flex-start; background: #151821; border: 1px solid #262B36; border-radius: 14px; padding: 18px 20px"><span style="font-family: Unbounded, sans-serif; font-weight: 700; color: #FF6B2C">02</span><span>If you can, donate any amount on the foundation's page.</span></li>
 <li style="display: flex; gap: 16px; align-items: flex-start; background: #151821; border: 1px solid #262B36; border-radius: 14px; padding: 18px 20px"><span style="font-family: Unbounded, sans-serif; font-weight: 700; color: #FF6B2C">03</span><span>Share the link with your club. After the tournament we publish the total raised together.</span></li>
 </ol>
+<div style="flex: 1 1 100%; background: #151821; border: 1px solid #262B36; border-radius: 16px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #FF6B2C">Bank transfer from abroad (SWIFT)</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px 32px; font-size: 16px; color: #C9CFDA">
+<div style="flex: 1 1 260px"><div style="font-size: 13px; color: #9AA3B2">Beneficiary</div><div style="color: #F2F4F8; font-weight: 600">Serhiy Prytula Humanitarian Foundation</div></div>
+<div style="flex: 1 1 200px"><div style="font-size: 13px; color: #9AA3B2">Beneficiary bank</div><div style="color: #F2F4F8; font-weight: 600">JSB «UKRGASBANK»</div></div>
+<div style="flex: 1 1 140px"><div style="font-size: 13px; color: #9AA3B2">SWIFT code</div><div style="color: #F2F4F8; font-weight: 600">UGASUAUK</div></div>
+<div style="flex: 1 1 260px"><div style="font-size: 13px; color: #9AA3B2">Payment purpose</div><div style="color: #F2F4F8; font-weight: 600">Charitable donation for mobile healthcare</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; background: #0B0D12; border: 1px solid #262B36; border-radius: 12px; padding: 14px 18px">
+<div style="flex: 1 1 280px"><div style="font-size: 13px; color: #9AA3B2">Account (IBAN) · USD / EUR / PLN / GBP / CZK / CAD / CNY / CHF / JPY</div><div id="iban" style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; color: #F2F4F8; word-break: break-all">UA153204780000026004924942305</div></div>
+<button type="button" id="iban-copy" style="background: transparent; border: 1px solid #3A4150; color: #F2F4F8; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 10px; cursor: pointer">Copy</button>
+</div>
+</div>
 </section>
 
 <section id="prizes" style="background: #10131A; border-top: 1px solid #262B36; border-bottom: 1px solid #262B36">
@@ -413,6 +426,16 @@ var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var p=e
 var io=new IntersectionObserver(function(es){var i=0;es.forEach(function(e){if(e.isIntersecting){e.target.style.setProperty('--d',Math.min(i++*0.07,0.35)+'s');e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.08});
 els.forEach(function(e){io.observe(e)});
 })();
+</script>
+<script id="cs-pf-js">
+(function(){document.querySelectorAll('.pf').forEach(function(c){var im=[].slice.call(c.querySelectorAll('img'));if(im.length<2)return;var d=document.createElement('div');d.className='pf-dots';var i=0,t=null,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+im.forEach(function(x,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(k+1)+' / '+im.length);b.addEventListener('click',function(){go(k);run()});d.appendChild(b)});c.appendChild(d);
+function go(k){im[i].classList.remove('on');d.children[i].setAttribute('aria-pressed','false');i=k;im[i].classList.add('on');d.children[i].setAttribute('aria-pressed','true')}
+function run(){if(still)return;clearInterval(t);t=setInterval(function(){go((i+1)%im.length)},5000)}
+c.addEventListener('mouseenter',function(){clearInterval(t)});c.addEventListener('mouseleave',run);go(0);run()})})();
+</script>
+<script id="cs-iban-js">
+(function(){var b=document.getElementById('iban-copy');if(!b)return;b.addEventListener('click',function(){var t=document.getElementById('iban').textContent.trim();function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)}if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){});})})();
 </script>
 </body>
 </html>
