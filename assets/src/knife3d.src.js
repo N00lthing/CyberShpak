@@ -10,7 +10,7 @@ import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 function mountKnife(el, url, onProgress){
   const small=Math.min(innerWidth,innerHeight)<700;
   const r=new WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
-  r.setPixelRatio(Math.min(devicePixelRatio, small?1.25:1.5));
+  r.setPixelRatio(Math.min(devicePixelRatio, 1.25));
   r.toneMapping=ACESFilmicToneMapping; r.outputColorSpace=SRGBColorSpace;
   r.domElement.className='k3d-canvas';
   const s=new Scene(); const pm=new PMREMGenerator(r);
@@ -23,7 +23,9 @@ function mountKnife(el, url, onProgress){
   const handle=new MeshStandardMaterial({color:'#1A1C22',metalness:0,roughness:0.5});
   const ctl=new OrbitControls(cam,r.domElement);
   ctl.enableZoom=false; ctl.enablePan=false; ctl.enableDamping=true;
-  ctl.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches; ctl.autoRotateSpeed=1.6;
+  // renders only on demand: a short intro spin, then frames only while dragging or easing out
+  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ctl.autoRotate=false; ctl.autoRotateSpeed=10; let spinLeft=0;   // speed 10 = one full turn in 6 s
   let ready=false, visible=true, raf=0, dragging=false;
   const resize=()=>{const w=el.clientWidth,h=el.clientHeight; if(!w||!h) return; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
     const d=(Math.max(200/cam.aspect,72)/2*1.25)/Math.tan(MathUtils.degToRad(11)); cam.position.setLength(d); draw();};
@@ -32,9 +34,11 @@ function mountKnife(el, url, onProgress){
   // one loop at most: controls fire 'change' from inside update(), which calls kick(); the raf guard stops a second loop
   let last=0;
   const loop=(t)=>{raf=0; if(!ready||!visible||document.hidden) return;
-    if(!dragging && t-last<33){ raf=requestAnimationFrame(loop); return; }   // ~30 fps while it just spins
-    last=t; const moved=ctl.update(); draw();
-    if((moved||ctl.autoRotate) && !raf) raf=requestAnimationFrame(loop);};
+        if(!dragging && t-last<33){ raf=requestAnimationFrame(loop); return; }   // ~30 fps unless dragging
+    const dt=last?Math.min((t-last)/1000,0.1):0; last=t;
+    const step=spinLeft>0?Math.min(dt,spinLeft):0; spinLeft-=step;
+    ctl.autoRotate=step>0; const moved=ctl.update(step); draw();
+    if((moved||spinLeft>0) && !raf) raf=requestAnimationFrame(loop);};
   const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
   new IntersectionObserver(es=>{visible=es[0].isIntersecting; if(visible) kick();}).observe(el);
   document.addEventListener('visibilitychange',kick);
@@ -46,7 +50,7 @@ function mountKnife(el, url, onProgress){
       const isB=(o.material&&o.material.name==='blade')||o.name.includes('blade');
       o.geometry=toCreasedNormals(o.geometry,MathUtils.degToRad(35)); o.material=isB?blade:handle; });
     s.add(g.scene); cam.position.set(-0.35,0.25,1); ready=true; resize(); el.appendChild(r.domElement);
-    el.classList.add('ready'); kick();
+    el.classList.add('ready'); spinLeft=motion?6:0; kick();
   }, e=>{ if(onProgress&&e.total) onProgress(e.loaded/e.total); }, ()=>el.classList.add('failed'));
   return {setBlade:c=>{blade.color.set(c);draw();}, setHandle:c=>{handle.color.set(c);draw();}};
 }
