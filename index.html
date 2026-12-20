@@ -118,8 +118,8 @@ span[style*="letter-spacing: 0.12em"][style*="text-transform: uppercase"]::befor
 /* FAQ */
 details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;transition:color .2s}
 details summary::-webkit-details-marker{display:none}
-details summary::after{content:"+";flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1px solid #3A4150;display:flex;align-items:center;justify-content:center;font-weight:500;color:#FF6B2C;transition:transform .3s,background .3s,border-color .3s}
-details[open] summary::after{transform:rotate(45deg);background:#FF6B2C;color:#0B0D12;border-color:#FF6B2C}
+details summary::after{content:"";flex-shrink:0;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1px solid #3A4150;background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);background-size:12px 2px,2px 12px;background-position:center;background-repeat:no-repeat;color:#FF6B2C;transition:transform .3s,background .3s,border-color .3s}
+details[open] summary::after{transform:rotate(45deg);background-color:#FF6B2C;color:#0B0D12;border-color:#FF6B2C}
 details summary:hover{color:#FF8A57}
 details[open] > p{animation:cs-in .35s ease}
 @keyframes cs-in{from{opacity:0;transform:translateY(-6px)}}
@@ -145,7 +145,7 @@ details[open] > p{animation:cs-in .35s ease}
 @keyframes k3dIn{from{opacity:0}to{opacity:1}}
 .k3d-note{position:absolute;left:16px;bottom:14px;font-size:13px;color:#9AA3B2;pointer-events:none}
 .k3d-load{position:absolute;left:16px;right:16px;bottom:0;height:3px;background:#262B36;border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}
-.k3d.loading .k3d-load{opacity:1}.k3d.ready .k3d-load{opacity:0}
+.k3d.loading .k3d-load{opacity:1}.k3d.ready .k3d-load,.k3d.failed .k3d-load{opacity:0}
 .k3d-load i{display:block;height:100%;width:0;background:#FF6B2C;transition:width .2s}
 .k3d-pick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
 .k3d-card{flex:1 1 300px;background:#151821;border:1px solid #262B36;border-radius:16px;padding:18px 20px}
@@ -322,7 +322,7 @@ var started=false;
 function start(){if(started)return;started=true;if(!gl())return;el.classList.add('loading');var bar=el.querySelector('.k3d-load i');
 var s=document.createElement('script');s.src=D.base+'knife3d.js';s.async=true;
 s.onload=function(){api=window.CSKnife3D.mount(el,D.base+'karambit.glb',function(p){bar.style.width=Math.round(p*100)+'%'});api.setBlade(want.b);api.setHandle(want.h)};
-document.head.appendChild(s)}
+s.onerror=function(){el.classList.add('failed')};document.head.appendChild(s)}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();start()}},{rootMargin:'300px 0px'});io.observe(el)}else start();
 })();
 </script>
@@ -380,7 +380,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 </div>
 <div style="flex: 1 1 420px; background: #151821; border: 1px solid #262B36; border-radius: 18px; padding: 28px; display: flex; gap: 20px; align-items: flex-start">
 <div style="flex-shrink: 0; width: 72px; height: 72px; border-radius: 50%; background: #13262A; border: 1px solid #2B5E59; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3DD6C4" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/><path d="M12 9v6M9 12h6"/></svg></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="align-self: flex-start; font-size: 12px; font-weight: 700; color: #0B0D12; background: #3DD6C4; padding: 3px 10px; border-radius: 999px">Благодійний партнер</span><strong style="font-family: Unbounded, sans-serif; font-size: 20px">Благодійний фонд, якому ми допомагаємо</strong><span style="color: #9AA3B2">Усі донати турніру йдуть на медичне обладнання для лікарень.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="align-self: flex-start; font-size: 12px; font-weight: 700; color: #0B0D12; background: #3DD6C4; padding: 3px 10px; border-radius: 999px">Благодійний партнер</span><strong style="font-family: Unbounded, sans-serif; font-size: 20px">Гуманітарний фонд Сергія Притули</strong><span style="color: #9AA3B2">Усі донати турніру йдуть на його проєкт «Охорона здоров’я»: медичне обладнання для лікарень.</span></div>
 </div>
 </div>
 </div>
@@ -391,7 +391,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 <div style="display: flex; flex-direction: column; border-top: 1px solid #262B36">
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Чи треба платити за участь?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Ні, вхід безкоштовний. Донат фонду — за бажанням і в будь-якій сумі, але дуже чекаємо на нього.</p></details>
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Чому «Пілот»?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Бо це тільки початок. Цієї зими чекайте ще щось цікаве — і більше. Слідкуйте за нашим Discord, щоб не пропустити.</p></details>
-<details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">У мене немає команди. Можна грати?</summary><p style="margin: 10px 0 0; color: #C9CFDA">[Так, зареєструйся соло, і ми зберемо мікс-команду / Ні, лише повні команди]</p></details>
+<details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">У мене немає команди. Можна грати?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Так. Зареєструйся соло, і ми зберемо мікс-команду.</p></details>
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Куди йдуть донати і як це перевірити?</summary><p style="margin: 10px 0 0; color: #C9CFDA">На медичний збір Гуманітарного фонду Сергія Притули. Після турніру публікуємо загальну суму і звіт фонду.</p></details>
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Хто організатор?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Rotaract Club Kharkiv Shpak, молодіжна спільнота в межах Rotary International. Девіз: Service Above Self.</p></details>
 </div>

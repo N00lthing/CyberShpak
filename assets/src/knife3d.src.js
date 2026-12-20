@@ -23,6 +23,7 @@ function mountKnife(el, url, onProgress){
   const handle=new MeshStandardMaterial({color:'#1A1C22',metalness:0,roughness:0.5});
   const ctl=new OrbitControls(cam,r.domElement);
   ctl.enableZoom=false; ctl.enablePan=false; ctl.enableDamping=true;
+  ctl.dampingFactor=0.1;   // default 0.05 is tuned for 60 fps; at our 30 fps it kept rendering ~8 s after every drag
   // renders only on demand: a short intro spin, then frames only while dragging or easing out
   const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   ctl.autoRotate=false; ctl.autoRotateSpeed=10; let spinLeft=0;   // speed 10 = one full turn in 6 s
@@ -34,10 +35,11 @@ function mountKnife(el, url, onProgress){
   // one loop at most: controls fire 'change' from inside update(), which calls kick(); the raf guard stops a second loop
   let last=0;
   const loop=(t)=>{raf=0; if(!ready||!visible||document.hidden) return;
-        if(!dragging && t-last<33){ raf=requestAnimationFrame(loop); return; }   // ~30 fps unless dragging
+        if(t-last<(dragging?15:33)){ raf=requestAnimationFrame(loop); return; }   // ~30 fps, ~60 fps while dragging (not 120+ on fast screens)
     const dt=last?Math.min((t-last)/1000,0.1):0; last=t;
     const step=spinLeft>0?Math.min(dt,spinLeft):0; spinLeft-=step;
-    ctl.autoRotate=step>0; const moved=ctl.update(step); draw();
+    ctl.autoRotate=step>0; ctl.enableDamping=step===0;   // no damping during the intro spin, so it stops dead instead of easing out for seconds
+    const moved=ctl.update(step); draw();
     if((moved||spinLeft>0) && !raf) raf=requestAnimationFrame(loop);};
   const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
   new IntersectionObserver(es=>{visible=es[0].isIntersecting; if(visible) kick();}).observe(el);

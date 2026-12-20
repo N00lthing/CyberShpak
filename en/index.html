@@ -118,8 +118,8 @@ span[style*="letter-spacing: 0.12em"][style*="text-transform: uppercase"]::befor
 /* FAQ */
 details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;transition:color .2s}
 details summary::-webkit-details-marker{display:none}
-details summary::after{content:"+";flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1px solid #3A4150;display:flex;align-items:center;justify-content:center;font-weight:500;color:#FF6B2C;transition:transform .3s,background .3s,border-color .3s}
-details[open] summary::after{transform:rotate(45deg);background:#FF6B2C;color:#0B0D12;border-color:#FF6B2C}
+details summary::after{content:"";flex-shrink:0;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1px solid #3A4150;background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);background-size:12px 2px,2px 12px;background-position:center;background-repeat:no-repeat;color:#FF6B2C;transition:transform .3s,background .3s,border-color .3s}
+details[open] summary::after{transform:rotate(45deg);background-color:#FF6B2C;color:#0B0D12;border-color:#FF6B2C}
 details summary:hover{color:#FF8A57}
 details[open] > p{animation:cs-in .35s ease}
 @keyframes cs-in{from{opacity:0;transform:translateY(-6px)}}
@@ -145,7 +145,7 @@ details[open] > p{animation:cs-in .35s ease}
 @keyframes k3dIn{from{opacity:0}to{opacity:1}}
 .k3d-note{position:absolute;left:16px;bottom:14px;font-size:13px;color:#9AA3B2;pointer-events:none}
 .k3d-load{position:absolute;left:16px;right:16px;bottom:0;height:3px;background:#262B36;border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}
-.k3d.loading .k3d-load{opacity:1}.k3d.ready .k3d-load{opacity:0}
+.k3d.loading .k3d-load{opacity:1}.k3d.ready .k3d-load,.k3d.failed .k3d-load{opacity:0}
 .k3d-load i{display:block;height:100%;width:0;background:#FF6B2C;transition:width .2s}
 .k3d-pick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
 .k3d-card{flex:1 1 300px;background:#151821;border:1px solid #262B36;border-radius:16px;padding:18px 20px}
@@ -330,7 +330,7 @@ var started=false;
 function start(){if(started)return;started=true;if(!gl())return;el.classList.add('loading');var bar=el.querySelector('.k3d-load i');
 var s=document.createElement('script');s.src=D.base+'knife3d.js';s.async=true;
 s.onload=function(){api=window.CSKnife3D.mount(el,D.base+'karambit.glb',function(p){bar.style.width=Math.round(p*100)+'%'});api.setBlade(want.b);api.setHandle(want.h)};
-document.head.appendChild(s)}
+s.onerror=function(){el.classList.add('failed')};document.head.appendChild(s)}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();start()}},{rootMargin:'300px 0px'});io.observe(el)}else start();
 })();
 </script>
@@ -398,6 +398,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 <h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 700; font-size: clamp(28px, 3.5vw, 40px)">FAQ</h2>
 <div style="display: flex; flex-direction: column; border-top: 1px solid #262B36">
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Do all players need to be Rotaractors?</summary><p style="margin: 10px 0 0; color: #C9CFDA">No. Teams are formed by Rotaract clubs, but your friends, colleagues and teammates outside Rotaract are welcome to play too.</p></details>
+<details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">I don't have a team. Can I still play?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Yes. Register solo and we will put you in a mixed team.</p></details>
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Do we have to pay to play?</summary><p style="margin: 10px 0 0; color: #C9CFDA">No, entry is free. Donating to the foundation is optional and any amount helps, but we really hope you will.</p></details>
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Can our club count this as a service project?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Yes. After the tournament we publish the total raised and the fund's report, so you can share it with your club and district.</p></details>
 <details style="border-bottom: 1px solid #262B36; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px; cursor: pointer">Why "Pilot"?</summary><p style="margin: 10px 0 0; color: #C9CFDA">Because this is only the beginning. This winter, expect something more exciting, and bigger. Follow our Discord so you don't miss it.</p></details>
