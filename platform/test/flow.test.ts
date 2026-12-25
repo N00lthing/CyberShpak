@@ -98,9 +98,10 @@ test('два групові етапи, спільні місця, оскарж�
     assert.equal(r.status, 303, await r.text());
     return { g, order };
   };
+  const outsider = people.find((p) => !f.in.some((e) => e.user_id === p.id))!; // Хто з двадцяти не встиг, щоразу інший.
   const g1 = (await full(slug)).current('A')!;
   assert.equal((await req(`/judge/${slug}/${g1.id}/start`, jB, {})).status, 403, 'суддя B не керує групою A');
-  assert.equal((await req(`/judge/${slug}/${g1.id}/lobby`, people[19]!, {})).status, 403);
+  assert.equal((await req(`/judge/${slug}/${g1.id}/lobby`, outsider, {})).status, 403, 'людина не з турніру не керує');
   const player = byUser((await full(slug)).members('A').find((e) => !e.judge)!.user_id);
   await ok(`/t/${slug}/help`, player, {});
   assert.match(await ok(`/club/${slug}/groups`, boss), /не отримав запрошення/);
@@ -118,7 +119,7 @@ test('два групові етапи, спільні місця, оскарж�
   assert.equal(fake.status, 400, 'знімок перевіряємо за вмістом');
   // Знімок бачать лише учасники й клуб.
   assert.equal((await req(`/shot/${first.g.id}`, jB)).status, 200);
-  assert.equal((await req(`/shot/${first.g.id}`, people[19]!)).status, 404);
+  assert.equal((await req(`/shot/${first.g.id}`, outsider)).status, 404);
   assert.equal((await req(`/shot/${first.g.id}`)).status, 403);
 
   for (let i = 0; i < 2; i++) await play('A', jA);

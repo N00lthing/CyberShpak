@@ -105,7 +105,7 @@ export function flock(list: Perch[], o: FlockOpts = {}) {
       const x = ps.length > 1 ? x0 + i * step : w / 2, y = sagY(x, base, w, sag);
       if (!p.on) late += `<circle class="ring" cx="${n(x)}" cy="${n(y)}" r="${p.id === o.you ? 12 : hb > 70 ? 9 : 6}" fill="#fff" stroke="${PINK}" stroke-width="${p.id === o.you ? 4 : 3}"/>`;
       else if (p.id === star) late = bird(x, y, hb * 1.08, { body: o.sing ? 0 : 1, face: 0, look: o.sing ? [0, -0.7] : [0.1, -0.2], tuft: true, lid: 0, small, halo, sing: o.sing, id: p.id, wear: gear(o.kit, i, true) }) + late;
-      else s += aim(x, y, hb * SZ[i % 8]!, look[0], look[1], { small, halo, sing: o.sing && i % 2 === 0, id: p.id, wear: gear(o.kit, i) });
+      else s += aim(x, y, hb * SZ[i % 8]!, look[0], look[1], { small, halo, sing: o.sing && i % 2 === 0, id: p.id, wear: gear(o.kit, list.indexOf(p)) });
       if (names && p.name) {
         const mine = p.id === o.you, size = ps.length <= 9 ? 17 : 15, you = mine && o.you_label ? ` ${o.you_label}` : '';
         const nm = fit(p.name, step / size + (you ? 0.4 : 0) - wide(you));
