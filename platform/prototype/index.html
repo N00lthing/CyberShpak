@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Кібер-Шпак: прототип платформи</title>
+<meta name="claude:search" content="Клікабельний прототип турнірної платформи для Hearthstone Battlegrounds і CS2 українською та англійською. Можна зареєструватися, відмітитися, внести місця чи рахунок, подивитися сітку й таблицю як гість, гравець, суддя, капітан або клуб. Білі й персикові сторінки зі шпаками на дротах і малиновими кнопками. Усі люди й команди вигадані.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+#bar{position:fixed;inset:auto 0 0;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:6px 8px 6px 16px;background:var(--cherny);color:var(--bile);font-size:14px;line-height:18px}
+#open{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:24px;background:var(--bile);color:var(--cherny);font:600 16px/20px Onest,sans-serif;cursor:pointer}
+#bar :focus-visible{outline-color:var(--rozha)}
+body{padding-bottom:60px}.toast{bottom:76px}
+.wait{padding:30vh 24px;text-align:center}
+[data-up] .wait{display:none}
+#panel{width:min(680px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);overflow:auto;margin:auto;padding:24px 20px 20px;border:0;border-radius:28px;background:var(--bile);color:var(--cherny);text-align:left}
+#panel::backdrop{background:#14211d99}
+#panel h2{font-size:26px;line-height:31px;padding-right:56px}#panel h3{margin:22px 0 10px}#panel p{margin-top:8px;font-weight:400;font-size:16px;line-height:23px}
+#panel .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+#panel .row{display:flex;flex-wrap:wrap;gap:8px}
+#panel button{min-height:48px;padding:10px 16px;border:2px solid var(--pole);border-radius:18px;background:var(--bile);color:inherit;font:16px/21px Onest,sans-serif;text-align:left;cursor:pointer}
+#panel button b{font-weight:600;display:block}#panel button span{display:block;font-size:14px;line-height:19px;color:var(--tykhyi);margin-top:2px}
+#panel button[aria-pressed=true]{background:var(--rozha);border-color:var(--cherny)}#panel button:disabled{opacity:.45;cursor:default}
+#panel #close{position:absolute;right:16px;top:16px;width:48px;padding:0;text-align:center;font-size:24px}
+</style>
+</head>
+<body>
+<main class="wait" id="main"><p>Готуємо турнір…</p></main>
+<div id="bar" data-proto><span>Прототип. Люди й рахунки вигадані.</span><button type="button" id="open">Показ</button></div>
+<dialog id="panel" data-proto aria-labelledby="ptitle">
+<button type="button" id="close" aria-label="Закрити">×</button>
+<h2 id="ptitle">Що показати?</h2>
+<p>Оберіть момент турніру, далі натискайте все, як на справжньому сайті. Ця панель відкривається кнопкою «Показ» унизу праворуч.</p>
+<h3>Hearthstone</h3><div class="grid" id="hs"></div>
+<h3>CS2</h3><div class="grid" id="cs2"></div>
+<h3>Дивитися як</h3><div class="row" id="who"></div>
+<h3>Час</h3><div class="row"><button type="button" id="later"><b>Перемотати на 10 хвилин</b></button></div>
+<p class="muted">Кожен момент починається заново. Вхід через Battle.net і FACEIT тут несправжній, а повідомлення нікому не надходять. Дані лишаються у вашому браузері.</p>
+</dialog>
+<script src="sql-asm.js"></script>
+<script src="page.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
