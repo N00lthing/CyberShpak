@@ -1,0 +1,12 @@
+# Скопіюйте цей файл у .dev.vars. Справжній .dev.vars у репозиторій не потрапляє.
+
+# Тестовий вхід і перемотування часу. Діє лише на localhost, у хмарі не вмикати.
+DEV=1
+
+# Ключі застосунку з https://develop.battle.net
+# Redirect URL: http://localhost:8787/auth/bnet/callback
+BNET_ID=
+BNET_SECRET=
+
+# ID акаунтів Battle.net, які бачать розділ «Клуб», через кому
+ADMIN_IDS=
