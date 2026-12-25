@@ -103,7 +103,7 @@ export function flock(list: Perch[], o: FlockOpts = {}) {
       else s += aim(x, y, hb * SZ[i % 8]!, look[0], look[1], { small, halo, sing: o.sing && i % 2 === 0, id: p.id });
       if (names && p.name) {
         const mine = p.id === o.you, size = ps.length <= 9 ? 17 : 15, you = mine && o.you_label ? ` ${o.you_label}` : '';
-        const nm = fit(p.name, step / size - 0.5 - wide(you));
+        const nm = fit(p.name, step / size + (you ? 0.4 : 0) - wide(you));
         text += `<text x="${n(x)}" y="${n(y + 32)}" font-size="${size}" font-weight="${mine || !p.on ? 700 : 500}">${esc(nm + you)}</text>`;
         if (p.note) text += `<text x="${n(x)}" y="${n(y + 53)}" font-size="15" fill="#46574F">${esc(p.note)}</text>`;
       }
