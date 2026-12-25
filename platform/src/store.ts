@@ -1,11 +1,12 @@
 // Уся робота з базою. Сторінки отримують готовий об'єкт Full і самі нічого не змінюють.
 import { MIN_PLAYERS, gamesIn, phase, placesFrom, rank, split, type Group, type Phase, type Stage, type Standing, type Status } from './rules.ts';
 
-export type User = { id: number; bnet_id: string; battletag: string; email: string; rotaract: string; is_admin: number };
+export type User = { id: number; bnet_id: string; battletag: string; email: string; rotaract: string; is_admin: number; faceit_id: string | null; faceit_name: string };
 export type Tournament = {
   id: number; slug: string; title: string; title_en: string; status: Status; starts_at: number | null; places: number; reserves: number;
   rules_ua: string; rules_en: string; prizes_ua: string; prizes_en: string; donate_url: string; reason: string;
   prev_start: number | null; confirm_by: number | null; settled_at: number | null; final_judge: number | null; created_at: number;
+  game: 'hs' | 'cs2'; faceit_url: string; faceit_id: string | null; final_bo: number; bracket_at: number | null; sync_try: number | null; sync_at: number | null; sync_error: string;
 };
 export type EntryState = 'in' | 'reserve' | 'rejected' | 'withdrawn' | 'replaced';
 export type Entry = {
@@ -26,7 +27,7 @@ export class Oops extends Error {
   ua: string; en: string; status: 400 | 403 | 404 | 409;
   constructor(ua: string, en: string, status: 400 | 403 | 404 | 409 = 400) { super(en); this.ua = ua; this.en = en; this.status = status; }
 }
-const nameOf = (tag: string) => tag.split('#')[0]!;
+export const nameOf = (tag: string) => tag.split('#')[0]!;
 
 export class Full {
   t: Tournament; entries: Entry[]; games: Game[]; seats: SeatRow[]; disputes: Dispute[]; log: LogRow[]; now: number; phase: Phase;
@@ -66,7 +67,7 @@ export class Full {
 
 const ENTRY = 'SELECT e.*, u.battletag, u.email FROM entries e JOIN users u ON u.id = e.user_id';
 export async function load(db: D1Database, slug: string, now: number): Promise<Full> {
-  const t = await db.prepare('SELECT * FROM tournaments WHERE slug = ?').bind(slug).first<Tournament>();
+  const t = await db.prepare("SELECT * FROM tournaments WHERE slug = ? AND game = 'hs'").bind(slug).first<Tournament>();
   if (!t) throw new Oops('Такого турніру немає.', 'There is no such tournament.', 404);
   if (await settle(db, t, now)) return load(db, slug, now);
   return fill(db, t, now);
@@ -124,18 +125,19 @@ const refill = (db: D1Database, f: Full) => (canPromote(f) ? [promote(db, f.t.id
 export type Listed = Tournament & { taken: number; waiting: number; no_judge: number; checked: number };
 export async function list(db: D1Database, all = false): Promise<Listed[]> {
   const r = await db.prepare(`SELECT t.*,
-      (SELECT count(*) FROM entries WHERE tournament_id = t.id AND state = 'in') taken,
+      iif(t.game = 'cs2', (SELECT count(*) FROM teams WHERE tournament_id = t.id AND state = 'in'), (SELECT count(*) FROM entries WHERE tournament_id = t.id AND state = 'in')) taken,
       (SELECT count(*) FROM entries WHERE tournament_id = t.id AND state = 'reserve') waiting,
       (SELECT count(*) FROM entries WHERE tournament_id = t.id AND state = 'in' AND checked_at IS NOT NULL) checked,
       (SELECT count(*) = 0 FROM entries WHERE tournament_id = t.id AND state = 'in' AND judge IS NOT NULL) no_judge
     FROM tournaments t ${all ? '' : "WHERE status != 'draft'"} ORDER BY starts_at IS NULL, starts_at DESC, id DESC LIMIT 100`).all<Listed>();
   return r.results;
 }
-export type Mine = { slug: string; title: string; title_en: string; status: Status; starts_at: number | null; state: EntryState };
+export type Mine = { game: 'hs' | 'cs2'; slug: string; title: string; title_en: string; status: Status; starts_at: number | null; state: EntryState };
 export async function mine(db: D1Database, user: User): Promise<Mine[]> {
-  const r = await db.prepare(`SELECT t.slug, t.title, t.title_en, t.status, t.starts_at, e.state FROM entries e JOIN tournaments t ON t.id = e.tournament_id
-    WHERE e.user_id = ? AND t.status != 'draft' ORDER BY CASE t.status WHEN 'live' THEN 0 WHEN 'open' THEN 1 ELSE 2 END, CASE WHEN e.state IN ('in','reserve') THEN 0 ELSE 1 END,
-    CASE WHEN t.status = 'open' THEN t.starts_at ELSE -t.starts_at END LIMIT 50`).bind(user.id).all<Mine>();
+  const r = await db.prepare(`SELECT * FROM (SELECT t.game, t.slug, t.title, t.title_en, t.status, t.starts_at, e.state FROM entries e JOIN tournaments t ON t.id = e.tournament_id WHERE e.user_id = ?1
+      UNION SELECT t.game, t.slug, t.title, t.title_en, t.status, t.starts_at, 'in' FROM members m JOIN teams x ON x.id = m.team_id AND x.state = 'in' JOIN tournaments t ON t.id = x.tournament_id WHERE m.faceit_id = ?2)
+    WHERE status != 'draft' ORDER BY CASE status WHEN 'live' THEN 0 WHEN 'open' THEN 1 ELSE 2 END, CASE WHEN state IN ('in','reserve') THEN 0 ELSE 1 END,
+    CASE WHEN status = 'open' THEN starts_at ELSE -starts_at END LIMIT 50`).bind(user.id, user.faceit_id ?? '').all<Mine>();
   return r.results;
 }
 
@@ -198,7 +200,7 @@ export async function dispute(db: D1Database, f: Full, user: User, gameId: numbe
 
 // ---------- суддя
 export const isJudge = (f: Full, user: User | null, stage: Stage) => { const j = f.judge(stage); return !!user && !!j && j.user_id === user.id; };
-const say = (db: D1Database, f: Full, actor: string, ua: string, en: string, game: number | null = null) =>
+export const say = (db: D1Database, f: Any, actor: string, ua: string, en: string, game: number | null = null) =>
   db.prepare('INSERT INTO log (tournament_id, game_id, actor, what_ua, what_en, at) VALUES (?, ?, ?, ?, ?, ?)').bind(f.t.id, game, actor, ua, en, f.now);
 function gameFor(f: Full, user: User, gameId: number) {
   const g = f.games.find((x) => x.id === gameId);
@@ -276,8 +278,8 @@ export async function resignJudge(db: D1Database, f: Full, user: User) {
 }
 
 // ---------- клуб
-export type Draft = Pick<Tournament, 'title' | 'title_en' | 'starts_at' | 'places' | 'reserves' | 'rules_ua' | 'rules_en' | 'prizes_ua' | 'prizes_en' | 'donate_url'>;
-const FIELDS = ['title', 'title_en', 'starts_at', 'places', 'reserves', 'rules_ua', 'rules_en', 'prizes_ua', 'prizes_en', 'donate_url'] as const;
+export type Draft = Pick<Tournament, 'title' | 'title_en' | 'starts_at' | 'places' | 'reserves' | 'rules_ua' | 'rules_en' | 'prizes_ua' | 'prizes_en' | 'donate_url' | 'game' | 'faceit_url' | 'faceit_id' | 'final_bo'>;
+const FIELDS = ['title', 'title_en', 'starts_at', 'places', 'reserves', 'rules_ua', 'rules_en', 'prizes_ua', 'prizes_en', 'donate_url', 'game', 'faceit_url', 'faceit_id', 'final_bo'] as const;
 const slugify = (s: string) => {
   const m: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia', '’': '', "'": '' };
   return [...s.toLowerCase()].map((c) => m[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'turnir';
@@ -290,7 +292,10 @@ export async function createTournament(db: D1Database, d: Draft, now: number) {
   await db.prepare(`INSERT INTO tournaments (slug, created_at, ${FIELDS.join(', ')}) VALUES (?, ?, ${FIELDS.map(() => '?').join(', ')})`).bind(slug, now, ...FIELDS.map((k) => d[k])).run();
   return slug;
 }
-export const ready = (t: Draft) => ({ basics: !!t.title && !!t.starts_at, ua: !!t.rules_ua, en: !!t.rules_en, prizes: !!t.prizes_ua && !!t.prizes_en });
+export const ready = (t: Draft) => ({ basics: !!t.title && (t.game === 'cs2' || !!t.starts_at), ua: !!t.rules_ua, en: !!t.rules_en, prizes: !!t.prizes_ua && !!t.prizes_en });
+/** Те, що є і в Hearthstone, і в CS2. */
+export type Any = { t: Tournament; now: number };
+export const updateFields = (db: D1Database, id: number, v: Draft) => db.prepare(`UPDATE tournaments SET ${FIELDS.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...FIELDS.map((k) => v[k]), id);
 export async function updateTournament(db: D1Database, f: Full, d: Draft) {
   if (f.t.status === 'finished' || f.t.status === 'cancelled') throw new Oops('Турнір закрито, його вже не змінити.', 'The tournament is closed and cannot be changed.', 409);
   // Після публікації дату змінює лише «Перенести», бо гравці мають її підтвердити.
@@ -299,12 +304,12 @@ export async function updateTournament(db: D1Database, f: Full, d: Draft) {
     if (!Object.values(ready(v)).every(Boolean)) throw new Oops('В опублікованому турнірі ці поля мають бути заповнені двома мовами.', 'A published tournament needs these fields in both languages.');
     if (v.places < f.in.length) throw new Oops(`Уже зайнято ${f.in.length} місць, менше поставити не можна.`, `${f.in.length} places are already taken.`);
   }
-  await db.batch([db.prepare(`UPDATE tournaments SET ${FIELDS.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...FIELDS.map((k) => v[k]), f.t.id), ...refill(db, f)]);
+  await db.batch([updateFields(db, f.t.id, v), ...refill(db, f)]);
 }
-export async function publish(db: D1Database, f: Full) {
+export async function publish(db: D1Database, f: Any) {
   if (f.t.status !== 'draft') return;
   if (!Object.values(ready(f.t)).every(Boolean)) throw new Oops('Ще не все заповнено.', 'Something is still missing.');
-  if (f.t.starts_at! < f.now) throw new Oops('Дата турніру вже минула.', 'The tournament date is in the past.');
+  if (f.t.starts_at !== null && f.t.starts_at < f.now) throw new Oops('Дата турніру вже минула.', 'The tournament date is in the past.');
   await db.prepare("UPDATE tournaments SET status = 'open' WHERE id = ? AND status = 'draft'").bind(f.t.id).run();
 }
 export async function postpone(db: D1Database, f: Full, starts: number, confirmBy: number, reason: string, actor: User) {
@@ -317,7 +322,7 @@ export async function postpone(db: D1Database, f: Full, starts: number, confirmB
     say(db, f, nameOf(actor.battletag), `Переносить турнір: ${reason}`, `Moves the tournament: ${reason}`),
   ]);
 }
-export async function cancel(db: D1Database, f: Full, reason: string, actor: User) {
+export async function cancel(db: D1Database, f: Any, reason: string, actor: User) {
   if (f.t.status !== 'open' && f.t.status !== 'live') throw new Oops('Цей турнір не можна скасувати.', 'This tournament cannot be cancelled.', 409);
   await db.batch([
     db.prepare("UPDATE tournaments SET status = 'cancelled', reason = ?, confirm_by = NULL WHERE id = ?").bind(reason, f.t.id),

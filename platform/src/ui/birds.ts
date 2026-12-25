@@ -154,3 +154,29 @@ export function sitters(who: boolean[], o: { star?: number; pair?: boolean; both
     return o.both ? `<g class="spot${on ? ' on' : ''}">${ring()}${one()}</g>` : on ? one() : ring();
   }).join(''));
 }
+/** CS2: команда = зграйка з п'ятьох. on: скільки гравців уже є, решта місць кільцями; mine: у вашій зграйці перший птах чубатий. */
+export type Squad = { id: string; on: number; name?: string; mine?: boolean };
+export function squads(list: Squad[], o: { look?: [number, number]; label?: string; sing?: boolean } = {}) {
+  const label = o.label ?? '', named = list.some((s) => s.name);
+  const draw = (w: number, per: number, names: boolean, look: [number, number]) => {
+    const rows = Math.ceil(list.length / per), cell = w / per, step = Math.min(cell / 6.4, 46), hb = step * 1.5, gap = hb * 1.36 + (names ? 40 : 18), sag = w > 500 ? 14 : 5;
+    let s = '', late = '';
+    for (let r = 0; r < rows; r++) {
+      const base = r * gap + hb * 1.36 + 4;
+      s += wire(base, w, sag, w > 500 ? 3.5 : 2.5);
+      list.slice(r * per, r * per + per).forEach((q, i) => {
+        const mid = cell * (i + 0.5);
+        for (let k = 0; k < 5; k++) {
+          const x = mid + (k - 2) * step, y = sagY(x, base, w, sag), id = `${q.id}-${k}`;
+          if (k >= q.on) late += `<circle class="ring" cx="${n(x)}" cy="${n(y)}" r="${hb > 50 ? 7 : hb > 30 ? 5 : 3.5}" fill="#fff" stroke="${PINK}" stroke-width="${hb > 30 ? 2.6 : 2}"/>`;
+          else if (q.mine && k === 0) late += bird(x, y, hb * 1.1, { body: 0, face: 0, look: [0.1, -0.2], tuft: true, lid: 0, small: true, halo: PEACH, id });
+          else s += aim(x, y, hb * SZ[(k + i * 3) % 8]!, look[0], look[1], { small: true, halo: PEACH, sing: o.sing && k % 2 === 0, id });
+        }
+        if (names && q.name) late += `<text x="${n(mid)}" y="${n(sagY(mid, base, w, sag) + 27)}" font-size="${per > 4 ? 15 : 17}" font-weight="${q.mine ? 700 : 500}">${esc(fit(q.name, (cell - 12) / (per > 4 ? 15 : 17)))}</text>`;
+      });
+    }
+    return [s + late, rows * gap + sag + 4] as const;
+  };
+  const [big, bh] = draw(1280, list.length > 8 ? 8 : 4, named, o.look ?? [1010, -160]), [small, sh] = draw(390, list.length > 8 ? 4 : 2, false, [195, -200]);
+  return svg(1280, bh, label, 'wide', big) + svg(390, sh, label, 'slim', small);
+}
