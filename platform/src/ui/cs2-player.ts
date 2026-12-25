@@ -10,7 +10,7 @@ const at = (c: Cup) => `/t/${c.t.slug}`;
 const reasonOf = (v: View, c: Cup) => v._(`Причина від клубу: ${c.t.reason}`, `Reason from the club: ${c.t.reason}`);
 const others = (v: View, kind: '' | 'o' = '') => link('/', v._('Інші турніри', 'Other tournaments'), kind);
 const write = (v: View) => out(INSTAGRAM, v._('Написати клубу', 'Contact the club'), 'o');
-const live = (c: Cup) => c.phase === 'bracket' || c.phase === 'live';
+const live = (c: Cup) => ['join', 'full', 'set', 'bracket', 'live'].includes(c.phase);
 const matchBtn = (v: View, m: Match, kind: '' | 'o' = '') => (m.faceit_url && m.team_a && m.team_b ? out(m.faceit_url, v._('Матч на FACEIT', 'Match on FACEIT'), kind) : '');
 /** Перший раунд, у якому ще є незіграні матчі. */
 const openRound = (c: Cup) => { const i = c.rounds.findIndex((r) => r.some((m) => m.status !== 'done')); return i < 0 ? c.rounds.length : i + 1; };

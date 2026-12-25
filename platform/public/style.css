@@ -144,6 +144,7 @@ tr.me td{background:var(--rozha);border-color:transparent}tr.me td:first-child{b
 
 .entries td:first-child{overflow-wrap:anywhere;min-width:150px}
 h2,h3{overflow-wrap:anywhere}
+@media(min-width:761px){.night{table-layout:fixed}.night th:nth-child(2){width:23%}.night th:nth-child(3){width:20%}.night th:nth-child(4){width:190px}}
 /* CS2: сітка на дротах */
 .only-slim-f{display:none}
 .bracket{--gap:44px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gap)}

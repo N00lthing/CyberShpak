@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новий турнір · Кібер-Шпак</title>
+<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="logo.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">До вмісту</a>
+<header class="top">
+  <a class="brand" href="/"><img src="logo.png" alt="" width="54" height="45"><span>Кібер-Шпак</span></a>
+  <nav aria-label="Головне меню"><a href="/" >Турніри</a><a href="/my" >Мій турнір</a><a href="/profile" >Профіль</a><a href="/club" aria-current="page">Клуб</a></nav>
+  <div class="side"><a href="/lang/en?next=%2F" hreflang="en" aria-label="Switch to English"><b>UA</b> / EN</a><a class="who" href="/profile">Клуб</a></div>
+</header>
+<main id="main"><div class="body"><h1>Новий турнір</h1><nav class="chips" aria-label="Гра"><a href="/club/new" >Hearthstone</a><a href="/club/new?game=cs2" aria-current="true">CS2</a></nav><div class="two form"><form method="post" action="/club/new?game=cs2" id="edit" class="stack wide-form"><input type="hidden" name="game" value="cs2"><input type="hidden" name="reserves" value="0">
+<div class="cols2"><label class="field"><span>Назва</span><input name="title" type="text" value="" required maxlength="80"></label><label class="field"><span>Назва англійською</span><input name="title_en" type="text" value="" maxlength="80"></label></div>
+<div class="cols2"><label class="field"><span>Дата, можна додати згодом</span><input name="date" type="date" value="" ></label><label class="field"><span>Початок, за Києвом</span><input name="time" type="time" value="18:00" ></label></div>
+
+<label class="field"><span>Посилання на чемпіонат FACEIT</span><input name="faceit_url" type="url" value="" placeholder="https://www.faceit.com/uk/championship/…" maxlength="500"><small>Чемпіонат створіть на FACEIT самі, а сюди вставте адресу його сторінки. Без посилання набір команд не почнеться.</small></label>
+
+<div class="cols2"><label class="field"><span class="">Кількість команд</span><select name="places" ><option value="8" selected>8 команд</option><option value="16" >16 команд</option></select></label><label class="field"><span class="">Фінал</span><select name="final_bo" ><option value="1" >До однієї перемоги</option><option value="3" selected>До двох перемог</option></select></label></div>
+<p class="muted">Решта матчів до однієї перемоги, одна поразка вибиває.</p>
+<label class="field"><span>Регламент українською</span><textarea name="rules_ua" rows="6" maxlength="20000"></textarea></label><label class="field"><span>Регламент англійською</span><textarea name="rules_en" rows="6" maxlength="20000"></textarea></label>
+<div class="cols2"><label class="field"><span>Призи українською</span><textarea name="prizes_ua" rows="3" maxlength="4000"></textarea></label><label class="field"><span>Призи англійською</span><textarea name="prizes_en" rows="3" maxlength="4000"></textarea></label></div>
+<label class="field"><span>Посилання на донат, за бажанням</span><input name="donate_url" type="url" value="" placeholder="https://" maxlength="500"></label></form><div class="perched"><div class="birds"><svg class="flock sit" viewBox="0 0 340 118" aria-hidden="true"><circle class="ring" cx="42" cy="112" r="8" fill="#fff" stroke="#D0005E" stroke-width="3"/><circle class="ring" cx="127.33" cy="112" r="8" fill="#fff" stroke="#D0005E" stroke-width="3"/><circle class="ring" cx="212.67" cy="112" r="8" fill="#fff" stroke="#D0005E" stroke-width="3"/><circle class="ring" cx="298" cy="112" r="8" fill="#fff" stroke="#D0005E" stroke-width="3"/></svg></div><section class="card line"><h2>Перед публікацією</h2><ul class="ready"><li class=""><span>Назва</span></li><li class=""><span>Регламент українською</span></li><li class=""><span>Регламент англійською</span></li><li class=""><span>Призи двома мовами</span></li><li class=""><span>Дата й час<small>Можна опублікувати без дати</small></span></li><li class=""><span>Посилання FACEIT<small>Без нього набір не почнеться</small></span></li></ul>
+<button class="btn " form="edit">Зберегти чернетку</button><p class="muted">Публікується остання збережена версія. Чернетку бачить лише клуб.</p></section></div></div></div></main>
+
+</body></html>

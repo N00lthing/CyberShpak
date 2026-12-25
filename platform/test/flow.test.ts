@@ -272,9 +272,19 @@ test('CS2: від чернетки до переможця через справ
 
   await fill('stale');
   assert.match(await ok(T), /FACEIT зараз не відповідає/);
-  await fill('play'); await fill('play'); await fill('play');
+  await fill('play'); await fill('start');
+  // Виправлення, яке скидає наступний матч: сервер перепитує, а кнопка з попередження справді зберігає.
   c = await cup();
-  assert.equal(c.team(c.match(m.id)!.winner)!.id, m.team_a, 'рахунок клубу FACEIT не перезаписує');
+  const fix = c.match(m.id)!, warn = await req(at, boss, { ...sc, a: '7', b: '13', version: String(fix.version) }), page = await warn.text();
+  assert.equal(warn.status, 409);
+  const again = page.match(/<form[^>]*>(?:(?!<\/form>)[\s\S])*name="force"[\s\S]*?<\/form>/)![0];
+  await ok(at, boss, Object.fromEntries([...again.matchAll(/name="(\w+)" value="([^"]*)"/g)].map((x) => [x[1]!, x[2]!])));
+  c = await cup();
+  assert.equal(c.match(m.id)!.winner, m.team_b);
+  assert.equal(c.next(m)!.status, 'wait', 'наступний матч починається спочатку');
+  await fill('play'); await fill('play');
+  c = await cup();
+  assert.equal(c.match(m.id)!.winner, m.team_b, 'рахунок клубу FACEIT не перезаписує');
   assert.ok(c.winner);
   await ok(`${K}/finish`, boss, {});
   assert.match(await ok(T), new RegExp(c.winner.name));
