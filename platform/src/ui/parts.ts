@@ -51,7 +51,7 @@ export const solo = (v: View) => v._('Hearthstone, соло', 'Hearthstone, solo
 
 /** Місця турніру на дроті: зайняті птахами, вільні кільцями. */
 export const seatsWire = (v: View, taken: number, places: number, o: FlockOpts & { me?: boolean } = {}) =>
-  flock(spread(taken, places).map((on, i) => ({ id: `p${i}`, on })), { label: v._(`Зайнято ${taken} з ${places} місць`, `${taken} of ${places} places taken`), ...o });
+  flock(spread(taken, places).map((on, i) => ({ id: `p${i}`, on })), { label: v._(`Зайнято ${taken} з ${places} місць`, `${taken} of ${places} places taken`), kit: 'hs', ...o });
 /** Розкидає вільні місця рівномірно, щоб дріт виглядав живим. */
 export function spread(taken: number, places: number): boolean[] {
   return Array.from({ length: places }, (_, i) => Math.floor(((i + 1) * taken) / places) > Math.floor((i * taken) / places));
@@ -59,7 +59,7 @@ export function spread(taken: number, places: number): boolean[] {
 export const nameWire = (v: View, es: Entry[], here: (e: Entry) => boolean, o: FlockOpts & { me?: Entry; judge?: (e: Entry) => boolean } = {}) => {
   const miss = es.filter((e) => !here(e)).map((e) => e.name);
   const birds: Perch[] = es.map((e) => ({ id: `e${e.id}`, name: e.name, on: here(e), note: o.judge?.(e) ? v._('Суддя', 'Judge') : undefined }));
-  return flock(birds, { ...o, you: o.me && `e${o.me.id}`, star: o.star ?? (o.me ? undefined : null), you_label: v._('(ви)', '(you)'), label: o.label ?? (miss.length ? v._(`Ще немає: ${miss.join(', ')}`, `Not here yet: ${miss.join(', ')}`) : v._('Усі на місці', 'Everyone is here')) });
+  return flock(birds, { kit: 'hs', ...o, you: o.me && `e${o.me.id}`, star: o.star ?? (o.me ? undefined : null), you_label: v._('(ви)', '(you)'), label: o.label ?? (miss.length ? v._(`Ще немає: ${miss.join(', ')}`, `Not here yet: ${miss.join(', ')}`) : v._('Усі на місці', 'Everyone is here')) });
 };
 
 export function table(v: View, f: Full, stage: Stage, me?: Entry) {

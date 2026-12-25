@@ -51,12 +51,12 @@ export const bracket = (v: View, c: Cup, on: number, base: string, me?: Team) =>
 /** Склад команди на дроті: п'ять місць, порожні кільцями. */
 export const teamWire = (v: View, c: Cup, t: Team, o: FlockOpts & { you?: string } = {}) => {
   const main = c.main(t.id);
-  return flock(Array.from({ length: Math.max(ROSTER, main.length) }, (_x, i) => ({ id: `m${main[i]?.id ?? `x${i}`}`, name: main[i]?.nickname ?? ' ', on: !!main[i], note: main[i]?.captain ? v._('Капітан', 'Captain') : undefined })), { star: null, height: 132, label: v._(`У складі ${main.length} з ${ROSTER}`, `${main.length} of ${ROSTER} in the line-up`), you_label: v._('(ви)', '(you)'), ...o });
+  return flock(Array.from({ length: Math.max(ROSTER, main.length) }, (_x, i) => ({ id: `m${main[i]?.id ?? `x${i}`}`, name: main[i]?.nickname ?? ' ', on: !!main[i], note: main[i]?.captain ? v._('Капітан', 'Captain') : undefined })), { kit: 'cs2', star: null, height: 132, label: v._(`У складі ${main.length} з ${ROSTER}`, `${main.length} of ${ROSTER} in the line-up`), you_label: v._('(ви)', '(you)'), ...o });
 };
 /** Усі команди турніру: вільні місця кільцями. */
 export const cupWire = (v: View, c: Cup, o: { me?: Team; look?: [number, number]; sing?: boolean } = {}) =>
   squads([...c.teams.map((t) => ({ id: `t${t.id}`, on: Math.min(ROSTER, c.main(t.id).length), name: t.name, mine: t.id === o.me?.id })), ...(c.t.status === 'open' && c.t.bracket_at === null && c.t.settled_at === null ? Array.from({ length: c.free }, (_x, i) => ({ id: `f${i}`, on: 0 })) : [])],
-    { look: o.look, sing: o.sing, label: v._(`Зібралося ${c.teams.length} з ${c.t.places} команд`, `${c.teams.length} of ${c.t.places} teams are in`) });
+    { kit: 'cs2', look: o.look, sing: o.sing, label: v._(`Зібралося ${c.teams.length} з ${c.t.places} команд`, `${c.teams.length} of ${c.t.places} teams are in`) });
 export const level = (v: View, n: number | null) => (n === null ? v._('рівень невідомий', 'level unknown') : v._(`рівень FACEIT ${n}`, `FACEIT level ${n}`));
 export const rosterList = (v: View, c: Cup, t: Team, meId?: string | null) => html`<ul class="rows">${c.members(t.id).map((m) => row(`${m.nickname}${meId && m.faceit_id === meId ? ` ${v._('(ви)', '(you)')}` : ''}`, [m.captain ? v._('Капітан', 'Captain') : m.sub ? v._('Запасний', 'Substitute') : '', level(v, m.level)].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase()), null, !!meId && m.faceit_id === meId))}</ul>`;
 export const roleName = (v: View, r: Role) => ({ any: v._('Будь-яка роль', 'Any role'), entry: v._('Заходжу першим', 'Entry'), awp: v._('Снайпер (AWP)', 'AWP'), support: v._('Підтримка', 'Support'), lurk: v._('Обхід (lurk)', 'Lurker'), igl: v._('Веду гру (IGL)', 'In-game leader') })[r];
