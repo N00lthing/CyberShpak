@@ -142,6 +142,8 @@ tr.me td{background:var(--rozha);border-color:transparent}tr.me td:first-child{b
 .cut td{border:0;padding:4px 0;font-weight:600;font-size:15px;text-align:center}.score .cut td{background:var(--cherny) padding-box;border:4px solid transparent;border-width:4px 0;border-radius:20px;color:var(--bile)}.cut+tr td{border-color:transparent}
 .plain td{vertical-align:middle}.plain .btn{width:auto}
 
+.entries td:first-child{overflow-wrap:anywhere;min-width:150px}
+h2,h3{overflow-wrap:anywhere}
 /* CS2: сітка на дротах */
 .only-slim-f{display:none}
 .bracket{--gap:44px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gap)}
@@ -156,12 +158,12 @@ tr.me td{background:var(--rozha);border-color:transparent}tr.me td:first-child{b
 .side-t.out b,.side-t.out i{color:var(--tykhyi);font-weight:500}.side-t.win b{font-weight:700}.side-t.tbd b{font-weight:400;font-size:15px;color:var(--tykhyi)}
 .side-t.mine{background:var(--rozha);border-radius:12px;margin-inline:-8px;padding-inline:8px}
 .tie.live{border-color:var(--cherny);background:var(--rozha)}.tie.live .tie-s{color:var(--cherny)}.tie.live .side-t.mine{background:var(--bile)}.tie.await{border-color:var(--cherny);border-style:dashed}
-.ties-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.versus h1{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:32px;font-size:56px;line-height:60px;overflow-wrap:anywhere}.versus h1>span:first-child{text-align:right}.versus h1.long{font-size:40px;line-height:44px;letter-spacing:-1.2px}
+.ties-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.ties-list:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.versus h1{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:32px;font-size:56px;line-height:60px;overflow-wrap:anywhere}.versus h1>span:first-child{text-align:right}.versus h1>span:last-child{text-align:left}.versus h1.long{font-size:40px;line-height:44px;letter-spacing:-1.2px}
 .vs-mid{font:900 88px/92px Rubik,sans-serif;letter-spacing:-3px;font-variant-numeric:tabular-nums;white-space:nowrap}.vs-mid.t{font-size:64px;line-height:68px}
 .match-top{background:var(--rozha);padding:36px var(--side) 32px;display:grid;gap:20px;justify-items:center;text-align:center}.match-top .versus{width:100%;max-width:1200px}
 .num{text-align:right;font-variant-numeric:tabular-nums}.maps td{font-size:18px}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-.offline{position:sticky;top:0;z-index:6;background:var(--cherny);color:var(--bile);font-weight:600;text-align:center;padding:10px 20px}
+.offline{position:sticky;top:0;z-index:6;background:var(--cherny);color:var(--bile);font-weight:600;text-align:center;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 10px;animation:appear .2s linear}
 
 /* клуб */
 .club-top{padding:32px var(--side) 0}.club-top h1{font-size:34px;line-height:40px;letter-spacing:-1px}.club-top h1.big{font-size:52px;line-height:56px;letter-spacing:-2px}.club-top .tabs{padding:14px 0 18px}.club-top .birds{margin:0 calc(var(--side)*-1)}.club-top .flock{width:100%;height:auto}
@@ -185,6 +187,11 @@ dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;tra
 .dev{position:fixed;right:12px;bottom:12px;z-index:7;background:#fff;border:2px dashed var(--pole);border-radius:16px;font-size:14px;line-height:20px;max-width:min(440px,calc(100vw - 24px))}.dev summary{padding:8px 14px;font-weight:600}.dev>div{padding:0 14px 14px;display:grid;gap:10px}.dev form{display:flex;flex-wrap:wrap;gap:6px}.dev select{min-height:36px;padding:4px 36px 4px 10px;width:auto;font-size:14px;border-radius:10px}.dev button{min-height:36px;padding:0 10px;border:1px solid var(--pole);border-radius:10px;background:#fff;font:600 13px Onest,sans-serif;cursor:pointer}
 
 @media(hover:hover) and (pointer:fine){.tie:hover{border-color:var(--cherny)}}
+/* дотик: відгук одразу під пальцем, без сірого спалаху й виділення тексту на кнопках */
+html{-webkit-tap-highlight-color:transparent}a,button,summary,label{touch-action:manipulation}.tabs a,.chips a,.top nav a,.tie,summary{user-select:none;-webkit-user-select:none}
+.tie:active{transform:scale(.98)}.tabs a:active,.chips a:active{background:var(--rozha)}.peach .chips a:active,.hero .chips a:active{background:var(--rozha-l)}
+/* матч, у якому щойно змінився рахунок: лише колір, цифри не рухаються */
+.tie.fresh{animation:fresh 1.6s ease-out}@keyframes fresh{from{background:var(--rozha);border-color:var(--cherny)}}
 @media(max-width:1080px){.bracket{--gap:28px}.versus h1{font-size:40px;line-height:44px;gap:20px}.versus h1.long{font-size:30px;line-height:34px}.vs-mid{font-size:64px;line-height:68px}.top{gap:12px}.top nav a{padding:0 12px}.side a{padding:0 8px}.hero h1{font-size:60px;line-height:62px;letter-spacing:-2.2px}.hero h1.long{font-size:46px;line-height:49px;letter-spacing:-1.5px}:root{--side:28px}.card.now{width:350px}.two.form,.two.places,.two.entries,.two.dispute,.two.wide{grid-template-columns:minmax(0,1fr)}.perched{position:static}.places .perched,.form .perched{max-width:520px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
 :root{--side:20px}
@@ -207,8 +214,10 @@ tr.me td:first-child{border-radius:16px 0 0 16px}tr.me td:last-child{border-radi
 .stackable thead{display:none}.stackable,.stackable tbody{display:block}.stackable td{overflow-wrap:anywhere}.stackable tr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--liniia)}.stackable tr.me{background:var(--rozha);border-radius:20px;margin:0 -12px;padding:14px 12px}.stackable td{border:0;padding:0;background:none!important}.stackable td:first-child,.stackable td:last-child{width:100%}.stackable td:last-child{width:auto;margin-left:auto}.stackable td:empty{display:none}
 .only-slim-f{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:3px 20px}.bracket{display:block}.round:not(.on){display:none}.round h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.round li:before,.round li:after{display:none}.round li{padding:0 0 12px}
 .match-top{padding:20px 20px 24px;background:none;gap:14px}.versus h1,.versus h1.long{gap:10px;font-size:24px;line-height:28px;letter-spacing:-.5px}.vs-mid,.vs-mid.t{font-size:44px;line-height:48px;letter-spacing:-1.5px}
+.versus h1.long{grid-template-columns:minmax(0,1fr);gap:6px}.versus h1.long>span{text-align:center!important}
 .login-a{padding:28px 20px}.login-b>div:first-child{padding:28px 20px 16px}.login{min-height:0}
 .winner{padding-top:24px}.toast{width:calc(100vw - 32px);text-align:center}
 }
 @media(max-width:379px){.brand{font-size:18px;gap:7px}.brand img{width:38px}.side a{padding:0 6px;font-size:15px}.stat b{font-size:19px}.stat.card{padding:14px}.score{font-size:15px}.score th,.score td{padding-inline:4px}.score th:first-child{width:26px}.score th:not(.nm,:first-child),.score.g4 th:not(.nm,:first-child,:last-child){width:30px}.score th:last-child:not(.nm){width:50px}}
-@media(prefers-reduced-motion:reduce){.btn,.tie,.toast,dialog,.spot .bird,.more summary:after{transition-property:opacity,background-color,color,border-color}.btn:active{transform:none}.land{animation:appear .2s linear}.spot .bird{transform:none}@keyframes appear{from{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.btn,.tie,.toast,dialog,.spot .bird,.more summary:after{transition-property:opacity,background-color,color,border-color}.btn:active,.tie:active{transform:none}.land{animation:appear .2s linear}.spot .bird{transform:none}}
+@keyframes appear{from{opacity:0}}

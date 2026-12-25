@@ -5,7 +5,7 @@ export type Html = ReturnType<typeof html>;
 export type Kid = Html | string | number | false | null | undefined | Kid[];
 export type Lang = 'uk' | 'en';
 /** Усе, що сторінка знає про запит. */
-export type View = { lang: Lang; user: User | null; now: number; path: string; dev: boolean; _: (ua: string, en: string) => string; users?: { id: number; battletag: string; is_admin: number }[]; notice?: string };
+export type View = { lang: Lang; user: User | null; now: number; path: string; dev: boolean; _: (ua: string, en: string) => string; users?: { id: number; battletag: string; is_admin: number }[]; notice?: string; cs2?: boolean };
 export const svg = (s: string) => raw(s);
 export { html };
 
@@ -52,5 +52,5 @@ ${v.dev ? devBar(v) : ''}
 /** Панель лише для перевірки на своєму комп'ютері. */
 const devBar = (v: View) => html`<details class="dev"><summary>Тест: ${v.user?.battletag ?? 'гість'}, ${when(v, v.now)}</summary>
 <div><form method="post" action="/dev/login"><input type="hidden" name="next" value="${v.path}"><select name="id" aria-label="Увійти як"><option value="">Гість</option>${(v.users ?? []).map((u) => html`<option value="${u.id}" ${u.id === v.user?.id ? raw('selected') : ''}>${u.battletag}${u.is_admin ? ' (клуб)' : ''}</option>`)}</select><button>Увійти</button></form>
-<form method="post" action="/dev/time"><input type="hidden" name="next" value="${v.path}">${[['5', '+5 хв'], ['10', '+10 хв'], ['60', '+1 год'], ['checkin', 'до чекіну'], ['closed', 'після чекіну'], ['reset', 'справжній час']].map(([k, t]) => html`<button name="to" value="${k}">${t}</button>`)}</form>
-<form method="post" action="/dev/fill"><input type="hidden" name="next" value="${v.path}">${[['join', 'Заповнити місця'], ['check', 'Відмітити всіх, крім трьох'], ['play', 'Дограти поточні ігри']].map(([k, t]) => html`<button name="what" value="${k}">${t}</button>`)}</form></div></details>`;
+<form method="post" action="/dev/time"><input type="hidden" name="next" value="${v.path}">${[['5', '+5 хв'], ['10', '+10 хв'], ['60', '+1 год'], ...(v.cs2 ? [['soon', 'за 5 хв до старту'], ['begin', 'початок']] : [['checkin', 'до чекіну'], ['closed', 'після чекіну']]), ['reset', 'справжній час']].map(([k, t]) => html`<button name="to" value="${k}">${t}</button>`)}</form>
+<form method="post" action="/dev/fill"><input type="hidden" name="next" value="${v.path}">${(v.cs2 ? [['cs2:teams', 'Зібрати команди'], ['cs2:short', 'Неповний склад'], ['cs2:seekers', 'Гравці без команди'], ['cs2:bracket', 'Опублікувати сітку'], ['cs2:start', 'Почати матчі'], ['cs2:play', 'Дограти раунд'], ['cs2:await', 'Матч без рахунку'], ['cs2:stale', 'FACEIT мовчить']] : [['join', 'Заповнити місця'], ['check', 'Відмітити всіх, крім трьох'], ['play', 'Дограти поточні ігри']]).map(([k, t]) => html`<button name="what" value="${k}">${t}</button>`)}</form></div></details>`;

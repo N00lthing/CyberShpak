@@ -3,6 +3,8 @@ import { Hono, type Context } from 'hono';
 import type { App } from './index.ts';
 import * as db from './store.ts';
 import { Oops, type User } from './store.ts';
+import { loadCup } from './cup-store.ts';
+import { demoStep, type DemoStep } from './cs2-demo.ts';
 
 const NAMES = ['Вечірка', 'Крук', 'Мірра', 'Чубчик', 'Сойка', 'Лелека', 'Дрізд', 'Іволга', 'Бузьок', 'Сорока', 'Одуд', 'Горобчик', 'Синиця', 'Зяблик', 'Ремез', 'Кулик', 'Чайка', 'Яструб', 'Снігур', 'Вільшанка'];
 export const dev = (signIn: (c: Context<App>, user: number) => Promise<unknown>, safeNext: (s: string | undefined) => string) => {
@@ -18,7 +20,7 @@ export const dev = (signIn: (c: Context<App>, user: number) => Promise<unknown>,
   const slugOf = async (c: Context<App>, next: string) => {
     const s = next.match(/^\/(?:t|my|club|judge)\/([a-z0-9-]+)/)?.[1];
     if (s && (await c.env.DB.prepare('SELECT 1 FROM tournaments WHERE slug = ?').bind(s).first())) return s;
-    const r = await c.env.DB.prepare("SELECT slug FROM tournaments WHERE status IN ('open','live') ORDER BY starts_at LIMIT 1").first<{ slug: string }>();
+    const r = await c.env.DB.prepare("SELECT slug FROM tournaments WHERE status IN ('open','live') AND game = 'hs' ORDER BY starts_at LIMIT 1").first<{ slug: string }>();
     if (!r) throw new Oops('Немає відкритого турніру.', 'There is no open tournament.', 404);
     return r.slug;
   };
@@ -28,12 +30,17 @@ export const dev = (signIn: (c: Context<App>, user: number) => Promise<unknown>,
     if (to === 'checkin' || to === 'closed') {
       const f = await db.load(c.env.DB, await slugOf(c, String(b.next)), v.now);
       add = (f.t.starts_at ?? v.now) - (to === 'checkin' ? 29 : 9) * 60_000 - v.now;
+    } else if (to === 'soon' || to === 'begin') {
+      const x = await loadCup(c.env.DB, await slugOf(c, String(b.next)), v.now);
+      add = (x.t.starts_at ?? v.now) - (to === 'soon' ? 5 : 0) * 60_000 - v.now;
     } else if (to !== 'reset') add = Number(to) * 60_000;
     await c.env.DB.prepare("INSERT INTO settings (key, value) VALUES ('clock', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").bind(to === 'reset' ? '0' : String(v.now - Date.now() + add)).run();
     return back(c, b);
   });
   app.post('/fill', async (c) => {
-    const b = await c.req.parseBody(), D = c.env.DB, now = c.get('v').now, f = await db.load(D, await slugOf(c, String(b.next)), now);
+    const b = await c.req.parseBody(), D = c.env.DB, now = c.get('v').now;
+    if (String(b.what).startsWith('cs2:')) { await demoStep(D, await loadCup(D, await slugOf(c, String(b.next)), now), String(b.what).slice(4) as DemoStep); return back(c, b); }
+    const f = await db.load(D, await slugOf(c, String(b.next)), now);
     if (b.what === 'join') {
       await D.batch(NAMES.map((n, i) => D.prepare('INSERT OR IGNORE INTO users (bnet_id, battletag, created_at) VALUES (?, ?, ?)').bind(`demo-${i + 1}`, `${n}#${2100 + i * 37}`, now)));
       const free = f.free, us = (await D.prepare("SELECT * FROM users WHERE bnet_id LIKE 'demo-%' AND is_admin = 0 AND id NOT IN (SELECT user_id FROM entries WHERE tournament_id = ?) ORDER BY id LIMIT ?").bind(f.t.id, free + Math.max(0, f.t.reserves - f.queue.length)).all<User>()).results;
@@ -43,7 +50,7 @@ export const dev = (signIn: (c: Context<App>, user: number) => Promise<unknown>,
       const skip = f.in.filter((e) => !e.judge).slice(-3).map((e) => e.id);
       await D.prepare("UPDATE entries SET checked_at = coalesce(checked_at, ?1) WHERE tournament_id = ?2 AND state IN ('in','reserve') AND id NOT IN (SELECT value FROM json_each(?3))").bind(now, f.t.id, JSON.stringify(skip)).run();
     } else if (b.what === 'play') {
-      const boss = { id: 0, bnet_id: '', battletag: 'Клуб#0', email: '', rotaract: '', is_admin: 1 } satisfies User;
+      const boss = { id: 0, bnet_id: '', battletag: 'Клуб#0', email: '', rotaract: '', is_admin: 1, faceit_id: null, faceit_name: '' } satisfies User;
       for (const s of f.stageGames('F').length ? (['F'] as const) : f.stages) {
         const g = f.current(s);
         if (!g) continue;

@@ -10,3 +10,9 @@ BNET_SECRET=
 
 # ID акаунтів Battle.net, які бачать розділ «Клуб», через кому
 ADMIN_IDS=
+
+# CS2: серверний ключ FACEIT Data API з https://developers.faceit.com. Без нього працює лише вигаданий турнір.
+FACEIT_API_KEY=
+# Вхід через FACEIT, за бажанням. Redirect URL: http://localhost:8787/auth/faceit/callback
+FACEIT_CLIENT_ID=
+FACEIT_CLIENT_SECRET=

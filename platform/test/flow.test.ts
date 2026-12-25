@@ -7,6 +7,7 @@ import app, { safeNext } from '../src/index.ts';
 import type { Env } from '../src/auth.ts';
 import { openSession, upsertUser } from '../src/auth.ts';
 import { load } from '../src/store.ts';
+import { loadCup } from '../src/cup-store.ts';
 
 const O = 'http://localhost', MIN = 60_000;
 let env: Env, stop: () => Promise<void>;
@@ -18,8 +19,10 @@ before(async () => {
   const p = await getPlatformProxy<Env>({ persist: false });
   env = { DB: p.env.DB, DEV: '1', ADMIN_IDS: 'boss' };
   stop = p.dispose;
-  const sql = readFileSync(import.meta.dirname + '/../migrations/0001_init.sql', 'utf8').replace(/--.*$/gm, '');
-  await env.DB.batch(sql.split(';').map((s) => s.trim()).filter(Boolean).map((s) => env.DB.prepare(s)));
+  for (const m of ['0001_init', '0002_cs2']) {
+    const sql = readFileSync(import.meta.dirname + `/../migrations/${m}.sql`, 'utf8').replace(/--.*$/gm, '');
+    await env.DB.batch(sql.split(';').map((s) => s.trim()).filter(Boolean).map((s) => env.DB.prepare(s)));
+  }
   const make = async (id: string, tag: string): Promise<Who> => { const n = await upsertUser(env.DB, env, id, tag); return { id: n, sid: await openSession(env.DB, n) }; };
   boss = await make('boss', 'Boss#1');
   for (let i = 0; i < 20; i++) people.push(await make(`p${i}`, `Player${i}#${1000 + i}`));
@@ -213,4 +216,69 @@ test('чужі двері зачинено', async () => {
   const cb = await req('/auth/bnet/callback?code=1&state=2');
   assert.equal(cb.status, 400, 'чужий state не приймаємо');
   assert.equal((await req('/club/new', boss, { ...fields, title: 'x', donate_url: 'javascript:alert(1)' })).status, 400);
+});
+
+test('CS2: від чернетки до переможця через справжні адреси', async () => {
+  const start = (await now()) + 3 * 86_400_000, link = 'https://www.faceit.com/en/championship/0a1b2c3d-0000-4000-8000-000000000001/x';
+  const cs2 = { ...fields, title: 'CS2 тест', game: 'cs2', places: '8', final_bo: '3', ...kyiv(start) };
+  assert.match(await ok('/club/new?game=cs2', boss), /name="game" value="cs2"/);
+  assert.equal((await req('/club/new', boss, { ...cs2, faceit_url: 'https://evil.example/championship/1' })).status, 400, 'посилання лише на чемпіонат FACEIT');
+  const made = await req('/club/new', boss, { ...cs2, faceit_url: link });
+  assert.equal(made.status, 303);
+  const slug = made.headers.get('location')!.split('/').pop()!, T = `/t/${slug}`, K = `/club/${slug}`;
+  const cup = async () => loadCup(env.DB, slug, await now()), fill = (what: string) => ok('/dev/fill', undefined, { what: `cs2:${what}`, next: T });
+  for (const p of ['', '/teams', '/bracket', '/seek']) assert.equal((await req(T + p)).status, 404, `чернетку не видно: ${p}`);
+  await ok(`${K}/publish`, boss, {});
+
+  // Гравець без команди: контакт бачить лише клуб.
+  const seek = await req(`${T}/seek`, undefined, { nickname: 'samotnii', level: '6', role: 'awp', contact: 'Discord: tajemnyi' });
+  assert.equal(seek.status, 303);
+  assert.match(seek.headers.get('set-cookie')!, /seek=[^;]+;.*HttpOnly/i);
+  assert.equal((await req(`${T}/seek`, undefined, { nickname: '', level: '6', role: 'awp', contact: 'x' })).status, 400);
+  assert.match(await ok(`${K}/seekers`, boss), /tajemnyi/);
+  for (const p of ['', '/teams', '/seek']) assert.doesNotMatch(await ok(T + p), /tajemnyi/);
+
+  await fill('teams');
+  let c = await cup();
+  assert.equal(c.teams.length, 8);
+  for (const p of ['', '/teams', '/bracket', `/teams/${c.teams[0]!.id}`]) await ok(T + p);
+  for (const p of ['', '/teams', `/teams?id=${c.teams[0]!.id}`, '/teams?add=1', '/bracket', '/night', '/move']) await ok(K + p, boss);
+  await ok(`${K}/teams`, boss, { what: 'close' });
+  assert.equal((await req(`${T}/seek`, undefined, { nickname: 'piznii', level: '6', role: 'awp', contact: 'Discord: x' })).status, 409, 'набір закрито');
+  assert.equal((await req(`${K}/bracket`, boss, { what: 'make', source: 'faceit' })).status, 409, 'без ключа пар із FACEIT немає');
+  await ok(`${K}/bracket`, boss, { what: 'make', source: 'random' });
+
+  // Неопубліковану сітку бачить лише клуб. «Опублікувати» разом зберігає пари з форми.
+  c = await cup();
+  const first = c.rounds[0]![0]!, ids = c.rounds[0]!.flatMap((m) => [m.team_a, m.team_b]).map(String);
+  assert.equal((await req(`${T}/match/${first.id}`)).status, 404);
+  [ids[0], ids[2]] = [ids[2]!, ids[0]!];
+  const pairs = { ...Object.fromEntries(ids.map((x, i) => [`s${i}`, x])), ...Object.fromEntries(c.allMatches.map((m) => [`t${m.round}-${m.slot}`, kyiv(m.starts_at!).time])) };
+  assert.equal((await req(`${K}/bracket`, boss, { ...pairs, s1: ids[0]!, what: 'save' })).status, 400, 'команда не може стояти двічі');
+  await ok(`${K}/bracket`, boss, { ...pairs, what: 'publish' });
+  c = await cup();
+  assert.equal(String(c.rounds[0]![0]!.team_a), ids[0], 'опубліковано саме те, що було у формі');
+
+  await goTo(c.t.starts_at! + MIN);
+  await ok(T);
+  c = await cup();
+  assert.equal(c.t.status, 'live', 'турнір починається сам');
+  const m = c.rounds[0]![0]!, at = `${K}/score/${m.id}`, sc = { kind: 'score', a: '13', b: '7', why: 'FACEIT мовчить' };
+  assert.equal((await req(at, people[0]!, { ...sc, version: String(m.version) })).status, 403, 'рахунок вносить лише клуб');
+  assert.equal((await req(at, boss, { ...sc, b: '13', version: String(m.version) })).status, 400, 'нічиєї немає');
+  await ok(at, boss, { ...sc, version: String(m.version) });
+  assert.equal((await req(at, boss, { ...sc, a: '7', b: '13', version: String(m.version) })).status, 409, 'стара версія не затирає рахунок');
+  assert.match(await ok(`${T}/match/${m.id}`), /13/);
+
+  await fill('stale');
+  assert.match(await ok(T), /FACEIT зараз не відповідає/);
+  await fill('play'); await fill('play'); await fill('play');
+  c = await cup();
+  assert.equal(c.team(c.match(m.id)!.winner)!.id, m.team_a, 'рахунок клубу FACEIT не перезаписує');
+  assert.ok(c.winner);
+  await ok(`${K}/finish`, boss, {});
+  assert.match(await ok(T), new RegExp(c.winner.name));
+  assert.equal((await req(at, boss, { ...sc, version: '99' })).status, 409, 'завершений турнір не змінити');
+  for (const p of ['/', `${T}/bracket`, `/my/${slug}`, `${T}/match/${c.final!.id}`]) await ok(p, people[0]!);
+  assert.equal((await req(`${T}/register`, people[0]!, { region: 'on', rules: 'on' })).status, 404, 'реєстрація Hearthstone турніру CS2 не бачить');
 });

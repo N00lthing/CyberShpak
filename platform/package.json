@@ -9,7 +9,7 @@
     "dev": "wrangler d1 migrations apply DB --local && wrangler dev --port 8787",
     "demo": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file scripts/demo.sql",
     "check": "tsc --noEmit",
-    "test": "node --test test/rules.test.ts",
+    "test": "node --test test/rules.test.ts test/cs2.test.ts",
     "test:flow": "node --test test/flow.test.ts"
   },
   "dependencies": {

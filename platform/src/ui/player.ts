@@ -1,36 +1,39 @@
 import { html, nb, page, svg, time, when, type Kid, type View } from './layout.ts';
-import { crowd, emptyWire, flock, queue, sitters } from './birds.ts';
+import { crowd, emptyWire, flock, queue, sitters, squads } from './birds.ts';
 import { act, band, body, card, copy, field, h2, h3, hero, info, line, link, list, more, nameWire, now, p, players, points, row, schedule, scoring, seatsWire, select, solo, stageName, steps, table, tag, text, tieNote, timer, title, two, statusName } from './parts.ts';
+import { teamsN } from './cs2-parts.ts';
 import { phase, type Stage } from '../rules.ts';
 import { isJudge, type Entry, type Full, type Game, type Listed, type Mine } from '../store.ts';
 
 const MIN = 60_000;
-const INSTAGRAM = 'https://www.instagram.com/shpak.ua';
+export const INSTAGRAM = 'https://www.instagram.com/shpak.ua';
 
+/** Стан турніру CS2 у списку: чекіну в нього немає. */
+const cs2Status = (v: View, t: Listed) => t.status !== 'open' ? statusName(v, t, t.status) : t.bracket_at ? v._('Сітка готова', 'Bracket ready') : t.settled_at ? v._('Команди зібрано', 'Teams are set') : !t.starts_at || !t.faceit_url ? v._('Незабаром', 'Soon') : t.taken >= t.places ? v._('Місць немає', 'No places left') : v._('Реєстрація', 'Registration');
 export function listPage(v: View, all: Listed[], game: string) {
   const { _ } = v, chips = html`<nav class="chips" aria-label="${_('Гра', 'Game')}">${[['', _('Усі', 'All')], ['hs', 'Hearthstone'], ['cs2', 'CS2']].map(([k, t]) => html`<a href="/${k ? `?g=${k}` : ''}" ${k === game ? svg('aria-current="true"') : ''}>${t}</a>`)}</nav>`;
-  const shown = game === 'cs2' ? [] : all;
+  const shown = game === 'cs2' || game === 'hs' ? all.filter((t) => t.game === game) : all;
   const next = shown.filter((t) => t.status === 'open' || t.status === 'live').sort((a, b) => (a.status === 'live' ? 0 : 1) - (b.status === 'live' ? 0 : 1) || (a.starts_at ?? 9e15) - (b.starts_at ?? 9e15));
   const past = shown.filter((t) => t.status === 'finished' || t.status === 'cancelled');
   const first = next[0];
   const top = first
-    ? html`<div class="hero list"><div class="hero-in"><div class="hero-t"><h1>${_('Турніри', 'Tournaments')}</h1></div>${chips}</div><div class="birds">${svg(seatsWire(v, first.taken, first.places, { look: [300, 700], height: 116 }))}</div></div>`
-    : hero(_('Дати ще немає. Усі чекають.', 'No date yet. Everyone is waiting.'), { long: true, extra: chips, birds: crowd(false, 1040, -60), card: info(_('Дізнайтеся першими', 'Be the first to know'), p(game === 'cs2' ? _('Турніри CS2 з’являться тут згодом.', 'CS2 tournaments will appear here later.') : _('Щойно клуб призначить турнір, він з’явиться тут.', 'As soon as the club sets a tournament, it will appear here.')), link(INSTAGRAM, _('Стежити в Instagram', 'Follow on Instagram'))) });
+    ? html`<div class="hero list"><div class="hero-in"><div class="hero-t"><h1>${_('Турніри', 'Tournaments')}</h1></div>${chips}</div><div class="birds">${svg(first.game === 'cs2' ? squads(Array.from({ length: first.places }, (_x, i) => ({ id: `t${i}`, on: i < first.taken ? 5 : 0 })), { look: [300, 700], label: _(`Зібралося ${first.taken} з ${first.places} команд`, `${first.taken} of ${first.places} teams are in`) }) : seatsWire(v, first.taken, first.places, { look: [300, 700], height: 116 }))}</div></div>`
+    : hero(_('Дати ще немає. Усі чекають.', 'No date yet. Everyone is waiting.'), { long: true, extra: chips, birds: crowd(false, 1040, -60), card: info(_('Дізнайтеся першими', 'Be the first to know'), p(game === 'cs2' ? _('Щойно клуб призначить турнір CS2, він з’явиться тут.', 'As soon as the club sets a CS2 tournament, it will appear here.') : _('Щойно клуб призначить турнір, він з’явиться тут.', 'As soon as the club sets a tournament, it will appear here.')), link(INSTAGRAM, _('Стежити в Instagram', 'Follow on Instagram'))) });
   const c = (t: Listed, on: boolean) => {
-    const ph = phase(t, v.now), full = t.taken >= t.places;
-    return html`<article class="card ${on ? 'peach' : 'line'} tcard"><p class="meta"><span>Hearthstone</span>${tag(t.confirm_by ? _('Нова дата', 'New date') : statusName(v, t, ph), on)}</p><h3>${title(v, t)}</h3><p><b>${when(v, t.starts_at)}</b></p><p class="muted">${full ? _('Усі місця зайнято', 'All places are taken') : _(`${t.taken} з ${t.places} місць зайнято`, `${t.taken} of ${t.places} places taken`)}</p>${link(`/t/${t.slug}`, _('Відкрити турнір', 'Open tournament'), on ? '' : 'o')}</article>`;
+    const ph = phase(t, v.now), full = t.taken >= t.places, cs = t.game === 'cs2';
+    return html`<article class="card ${on ? 'peach' : 'line'} tcard"><p class="meta"><span>${cs ? 'CS2' : 'Hearthstone'}</span>${tag(t.confirm_by || (cs && t.status === 'open' && t.prev_start) ? _('Нова дата', 'New date') : cs ? cs2Status(v, t) : statusName(v, t, ph), on)}</p><h3>${title(v, t)}</h3><p><b>${when(v, t.starts_at)}</b></p><p class="muted">${full ? _('Усі місця зайнято', 'All places are taken') : cs ? _(`${t.taken} з ${t.places} команд зареєстровано`, `${t.taken} of ${t.places} teams registered`) : _(`${t.taken} з ${t.places} місць зайнято`, `${t.taken} of ${t.places} places taken`)}</p>${link(`/t/${t.slug}`, _('Відкрити турнір', 'Open tournament'), on ? '' : 'o')}</article>`;
   };
   return page(v, _('Турніри', 'Tournaments'), 'list', [top, body(
     next.length ? [h2(_('Найближчі', 'Coming up')), html`<div class="tcards">${next.map((t, i) => c(t, i === 0))}</div>`] : '',
-    past.length ? [h2(_('Завершені', 'Finished')), list(past.map((t) => row(title(v, t), `Hearthstone, ${t.status === 'cancelled' ? _('скасовано', 'cancelled') : players(v, t.taken)}`, link(t.status === 'cancelled' ? `/t/${t.slug}` : `/t/${t.slug}/table`, t.status === 'cancelled' ? _('Відкрити', 'Open') : _('Результати', 'Results'), 'o', true))))] : '',
+    past.length ? [h2(_('Завершені', 'Finished')), list(past.map((t) => row(title(v, t), `${t.game === 'cs2' ? 'CS2' : 'Hearthstone'}, ${t.status === 'cancelled' ? _('скасовано', 'cancelled') : t.game === 'cs2' ? teamsN(v, t.taken) : players(v, t.taken)}`, link(t.status === 'cancelled' ? `/t/${t.slug}` : `/t/${t.slug}/${t.game === 'cs2' ? 'bracket' : 'table'}`, t.status === 'cancelled' ? _('Відкрити', 'Open') : _('Результати', 'Results'), 'o', true))))] : '',
   )]);
 }
 
-const rules = (v: View, f: Full) => more(_r(v), v._('Повний регламент від клубу', 'Full rules from the club'), text(v.lang === 'en' ? f.t.rules_en : f.t.rules_ua));
+export const rules = (v: View, f: Pick<Full, 't'>) => more(_r(v), v._('Повний регламент від клубу', 'Full rules from the club'), text(v.lang === 'en' ? f.t.rules_en : f.t.rules_ua));
 const _r = (v: View) => v._('Правила', 'Rules');
 const roster = (v: View, f: Full) => more(v._('Учасники', 'Players'), players(v, f.in.length), f.in.length ? list(f.in.map((e) => row(e.name))) : p(v._('Поки нікого. Будьте першими.', 'Nobody yet. Be the first.')));
 const leaders = (v: View, f: Full, s: Stage) => html`<div>${h2(s === 'S' ? v._('Лідери', 'Leaders') : v._(`Лідери групи ${s}`, `Group ${s} leaders`))}<ol class="rows">${f.standings(s).slice(0, 4).map((r, i) => row(`${i + 1}. ${f.entry(r.entry)!.name}`, null, html`<b>${points(v, r.total)}</b>`))}</ol></div>`;
-const donate = (v: View, f: Full) => (f.t.donate_url ? html`<aside class="aside">${h3(v._('Підтримати збір', 'Support the fundraiser'))}${p(v._('Донат за бажанням, на місце в турнірі не впливає.', 'Donation is optional and does not affect your place.'), 'muted')}<a class="btn o" href="${f.t.donate_url}" rel="noopener">${v._('Відкрити сторінку донату', 'Open the donation page')}</a></aside>` : '');
+export const donate = (v: View, f: Pick<Full, 't'>) => (f.t.donate_url ? html`<aside class="aside">${h3(v._('Підтримати збір', 'Support the fundraiser'))}${p(v._('Донат за бажанням, на місце в турнірі не впливає.', 'Donation is optional and does not affect your place.'), 'muted')}<a class="btn o" href="${f.t.donate_url}" rel="noopener">${v._('Відкрити сторінку донату', 'Open the donation page')}</a></aside>` : '');
 const reasonOf = (v: View, f: Full) => v._(`Причина від клубу: ${f.t.reason}`, `Reason from the club: ${f.t.reason}`);
 const wasOn = (v: View, f: Full) => html`${v._('Було: ', 'Was: ')}${when(v, f.t.prev_start)}<br>${solo(v)}`;
 export const liveTitle = (v: View, f: Full) => {
@@ -78,13 +81,14 @@ const checkinHero = (v: View, f: Full, me: Entry) => {
 export function loginPage(v: View, next: string, back: string, configured: boolean) {
   const { _ } = v;
   return page(v, _('Вхід', 'Sign in'), '', html`<div class="login"><div class="login-a"><h1>${nb(_('Увійдіть, щоб зіграти', 'Sign in to play'))}</h1>${p(_('Після входу повернетеся на ту саму сторінку.', 'You will return to the same page.'))}
-<div class="stack">${configured ? link(`/auth/bnet?next=${encodeURIComponent(next)}`, _('Увійти через Battle.net', 'Sign in with Battle.net')) : html`<button class="btn" disabled>${_('Увійти через Battle.net', 'Sign in with Battle.net')}</button>${p(_('Вхід через Battle.net ще не під’єднано. Для перевірки скористайтеся панеллю «Тест» унизу.', 'Battle.net sign-in is not connected yet. For testing use the “Тест” panel below.'), 'muted')}`}${link(back, _('Лише дивитися турнір', 'Just watch the tournament'), 't')}</div></div>
-<div class="login-b"><div>${h3(_('Що ми отримаємо', 'What we receive'))}${p(_('Ваш ID та BattleTag.', 'Your ID and BattleTag.'))}${h3(_('Чого не побачимо', 'What we never see'))}${p(_('Пароль і пошту.', 'Your password and email.'))}</div><div class="birds">${svg(crowd(false, -300, 120))}</div></div></div>`);
+<div class="stack">${configured ? link(`/auth/bnet?next=${encodeURIComponent(next)}`, _('Увійти через Battle.net', 'Sign in with Battle.net')) : html`<button class="btn" disabled>${_('Увійти через Battle.net', 'Sign in with Battle.net')}</button>${p(_('Вхід через Battle.net ще не під’єднано. Для перевірки скористайтеся панеллю «Тест» унизу.', 'Battle.net sign-in is not connected yet. For testing use the “Тест” panel below.'), 'muted')}`}${link(`/login?with=faceit&next=${encodeURIComponent(next)}`, _('Граю в CS2: увійти через FACEIT', 'I play CS2: sign in with FACEIT'), 'o')}${link(back, _('Лише дивитися турнір', 'Just watch the tournament'), 't')}</div></div>
+<div class="login-b"><div>${h3(_('Що ми отримаємо від Battle.net', 'What we receive from Battle.net'))}${p(_('Ваш ID та BattleTag.', 'Your ID and BattleTag.'))}${h3(_('Чого не побачимо', 'What we never see'))}${p(_('Пароль і пошту.', 'Your password and email.'))}</div><div class="birds">${svg(crowd(false, -300, 120))}</div></div></div>`);
 }
 export const loginFailed = (v: View, next: string) => page(v, v._('Вхід не завершено', 'Sign-in not completed'), '', hero(v._('Вхід не завершено', 'Sign-in not completed'), { line: v._('Місце в турнірі ще не зайняте', 'You do not have a place yet'), birds: emptyWire(), card: info(v._('Battle.net не підтвердив доступ', 'Battle.net did not confirm access'), p(v._('Можливо, ви закрили вікно або скасували вхід.', 'You may have closed the window or cancelled.')), link(`/login?next=${encodeURIComponent(next)}`, v._('Спробувати ще раз', 'Try again')), link('/', v._('До турнірів', 'To tournaments'), 'o')) }));
 
 export function registerPage(v: View, f: Full, error = '') {
   const { _ } = v, full = !f.free || f.queue.length > 0;
+  if (v.user!.bnet_id.startsWith('faceit:')) return page(v, _('Реєстрація', 'Registration'), 'list', hero(_('Потрібен Battle.net', 'Battle.net is needed'), { line: line(v, f), sub: solo(v), birds: emptyWire(), card: info(_('Ви ввійшли через FACEIT', 'You signed in with FACEIT'), p(_('Суддя запрошує в лобі за BattleTag. Під’єднайте Battle.net, і повернетеся до реєстрації.', 'The judge invites players by BattleTag. Connect Battle.net and you will return to registration.')), link(`/auth/bnet?next=${encodeURIComponent(`/t/${f.t.slug}/register`)}`, _('Під’єднати Battle.net', 'Connect Battle.net')), link(`/t/${f.t.slug}`, _('До турніру', 'To the tournament'), 'o')) }));
   return page(v, _('Реєстрація', 'Registration'), 'list', body(html`<form method="post" class="two form"><div><h1>${_('Реєстрація', 'Registration')}</h1>${error ? html`<p class="error" role="alert">${error}</p>` : ''}
 <div class="field"><span>${_('Ваш BattleTag', 'Your BattleTag')}</span><output>${v.user!.battletag}</output><small>${_('Узяли з Battle.net. Повністю його бачать клуб і гравці вашої групи, решта лише ім’я.', 'Taken from Battle.net. Only the club and your group see it in full, others see the name.')}</small></div>
 ${field(_('Пошта, за бажанням', 'Email, optional'), 'email', v.user!.email, { type: 'email', hint: _('Щоб клуб міг зв’язатися з вами, якщо зміниться час. Її бачить лише клуб.', 'So the club can reach you if the time changes. Only the club sees it.'), attrs: 'autocomplete="email" maxlength="200"' })}</div>
@@ -203,11 +207,11 @@ export function disputePage(v: View, f: Full, g: Game, e: Entry, error = '') {
 }
 
 export function profilePage(v: View, items: Mine[]) {
-  const { _ } = v, u = v.user!;
+  const { _ } = v, u = v.user!, bnet = !u.bnet_id.startsWith('faceit:'), on = tag(_('Під’єднано', 'Connected')), add = (to: string, t: string) => html`<a class="btn o mini" href="/auth/${to}?next=/profile" aria-label="${_('Під’єднати', 'Connect')} ${t}">${_('Під’єднати', 'Connect')}</a>`;
   const state = (m: Mine) => (m.status === 'cancelled' ? _('Скасовано', 'Cancelled') : m.state === 'reserve' ? _('Запасний', 'Reserve') : m.state === 'in' ? when(v, m.starts_at) : _('Без участі', 'Not playing'));
-  return page(v, _('Профіль', 'Profile'), 'profile', [band(u.battletag.split('#')[0]!, p(u.battletag), flock([{ id: 'l', on: true }, { id: 'me', on: true }, { id: 'r', on: true }], { star: 'me', look: [-500, -20], label: '' })), body(two([
-    h2(_('Мої турніри', 'My tournaments')), items.length ? list(items.map((m) => row(title(v, m), state(m), link(`/my/${m.slug}`, _('Відкрити', 'Open'), 'o', true)))) : p(_('Ще жодного. Оберіть перший.', 'None yet. Choose your first one.')),
+  return page(v, _('Профіль', 'Profile'), 'profile', [band(u.battletag.split('#')[0]!, p(bnet ? u.battletag : 'FACEIT'), flock([{ id: 'l', on: true }, { id: 'me', on: true }, { id: 'r', on: true }], { star: 'me', look: [-500, -20], label: '' })), body(two([
+    h2(_('Мої турніри', 'My tournaments')), items.length ? list(items.map((m) => row(title(v, m), `${m.game === 'cs2' ? 'CS2' : 'Hearthstone'}, ${state(m)}`, link(`/my/${m.slug}`, _('Відкрити', 'Open'), 'o', true)))) : p(_('Ще жодного. Оберіть перший.', 'None yet. Choose your first one.')),
     html`<form method="post">${field(_('Пошта, за бажанням', 'Email, optional'), 'email', u.email, { type: 'email', attrs: 'autocomplete="email" maxlength="200"', hint: _('Її бачить лише клуб.', 'Only the club sees it.') })}${field(_('Клуб Ротаракту, за бажанням', 'Rotaract club, optional'), 'rotaract', u.rotaract, { attrs: 'maxlength="120"' })}<div class="acts"><button class="btn o">${_('Зберегти', 'Save')}</button></div></form>`,
-  ], [h2(_('Акаунти', 'Accounts')), list(row('Battle.net', u.battletag, tag(_('Під’єднано', 'Connected'))), row('FACEIT', _('Потрібен для CS2', 'Needed for CS2'), tag(_('Згодом', 'Later'))), row('Discord', _('Нагадування, за бажанням', 'Reminders, optional'), tag(_('Згодом', 'Later')))), act('/logout', _('Вийти', 'Sign out'), 't')]))]);
+  ], [h2(_('Акаунти', 'Accounts')), list(row('Battle.net', bnet ? u.battletag : _('Потрібен для Hearthstone', 'Needed for Hearthstone'), bnet ? on : add('bnet', 'Battle.net')), row('FACEIT', u.faceit_id ? u.faceit_name : _('За бажанням: покаже вашу команду CS2', 'Optional: shows your CS2 team'), u.faceit_id ? on : add('faceit', 'FACEIT')), row('Discord', _('Нагадування, за бажанням', 'Reminders, optional'), tag(_('Згодом', 'Later')))), act('/logout', _('Вийти', 'Sign out'), 't')]))]);
 }
 export const errorPage = (v: View, status: number, t: string) => page(v, t, '', hero(status === 404 ? v._('Тут порожньо', 'Nothing here') : status === 403 ? v._('Сюди не можна', 'Not allowed') : v._('Не вийшло', 'That did not work'), { birds: emptyWire(), card: info(t, link(v.path.startsWith('/club') ? '/club' : '/', v._('До турнірів', 'To tournaments'))) }));

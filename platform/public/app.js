@@ -23,6 +23,17 @@ function toast(text) {
   $('main').prepend(p);
   hideToast(p);
 }
+/** Смужка вгорі, доки немає мережі: сторінка показує останнє, що встигла отримати. */
+let seen = new Date();
+function offline(on) {
+  const old = $('.offline');
+  if (!on) { old?.remove(); return; }
+  if (old) return;
+  const at = `${pad(seen.getHours())}:${pad(seen.getMinutes())}`;
+  document.body.prepend(Object.assign(document.createElement('p'), { className: 'offline', role: 'status', textContent: T(`Немає зв’язку. Дані станом на ${at}.`, `No connection. Data as of ${at}.`) }));
+}
+addEventListener('offline', () => offline(true));
+addEventListener('online', () => { offline(false); refresh(); });
 const hideToast = (p) => setTimeout(() => { p.classList.add('bye'); setTimeout(() => p.remove(), 250); }, 4500);
 
 /** Своє вікно підтвердження: його видно й у вбудованих браузерах, де звичайний confirm вимкнено. */
@@ -46,9 +57,10 @@ function sure(text, yes) {
 let sending = false;
 document.addEventListener('submit', async (e) => {
   const f = e.target, b = e.submitter;
-  if (f.dataset.sure && !f.dataset.ok) {
+  const ask = b?.dataset.sure ?? f.dataset.sure;
+  if (ask && !f.dataset.ok) {
     e.preventDefault();
-    if (await sure(f.dataset.sure, b?.textContent.trim() || T('Так', 'Yes'))) { f.dataset.ok = '1'; f.requestSubmit(b ?? undefined); }
+    if (await sure(ask, b?.textContent.trim() || T('Так', 'Yes'))) { f.dataset.ok = '1'; f.requestSubmit(b ?? undefined); }
     return;
   }
   if (f.dataset.sent) { e.preventDefault(); return; } // друге натискання нічого не надсилає
@@ -111,6 +123,16 @@ function places(f) {
   $('input[type=file]', f).addEventListener('change', (e) => shrink(e.target));
   draw();
 }
+/** Пари сітки: команда, яку вже поставили деінде, міняється місцями з тією, що була тут. */
+function swaps(f) {
+  const sel = $$('select', f);
+  let was = sel.map((s) => s.value);
+  sel.forEach((s, i) => s.addEventListener('change', () => {
+    const j = s.value ? was.findIndex((x, k) => k !== i && x === s.value) : -1;
+    if (j >= 0) sel[j].value = was[i];
+    was = sel.map((x) => x.value);
+  }));
+}
 /** Знімок зменшуємо на місці: так він проходить і з мобільного інтернету. */
 async function shrink(input) {
   const file = input.files[0], box = input.closest('.drop'), txt = $('span', box);
@@ -138,6 +160,7 @@ function setup() {
   setTimers();
   $$('form[data-auto]').forEach((f) => f.addEventListener('change', () => f.requestSubmit()));
   $$('form[data-places]').forEach(places);
+  $$('form[data-swap]').forEach(swaps);
   $$('.toast').forEach(hideToast);
 }
 
@@ -149,7 +172,9 @@ async function refresh() {
   if (busy || document.hidden || !('live' in document.body.dataset) || editing()) return;
   busy = true;
   try {
-    const r = await fetch(location.href, { headers: { accept: 'text/html' } });
+    const r = await fetch(location.href, { headers: { accept: 'text/html' } }).catch(() => null);
+    if (!r) { offline(true); return; }
+    offline(false); seen = new Date();
     if (!r.ok || r.redirected) { if (r.redirected) location.reload(); return; }
     const doc = new DOMParser().parseFromString(await r.text(), 'text/html'), next = $('main', doc), html = clean(next.innerHTML);
     if (editing()) return;
@@ -162,9 +187,11 @@ async function refresh() {
     $$('details', next).forEach((d) => { if (open.has($('summary', d).textContent)) d.open = true; });
     if (at >= 0) $$('a,button,summary', next)[at]?.focus({ preventScroll: true });
     const fresh = $('.flock', old) ? [...new Set($$('[data-b]', next).map((x) => x.dataset.b))].filter((b) => !had.has(b)) : [];
+    const ties = new Map($$('a.tie', old).map((x) => [x.pathname, x.textContent]));
+    $$('a.tie', next).forEach((x) => x.classList.toggle('fresh', ties.has(x.pathname) && ties.get(x.pathname) !== x.textContent));
     fresh.slice(0, 6).forEach((b, i) => $$(`[data-b="${CSS.escape(b)}"]`, next).forEach((el) => { el.style.animationDelay = `${i * 60}ms`; el.classList.add('land'); }));
     setup();
-  } catch { /* немає зв'язку: спробуємо наступного разу */ } finally { busy = false; }
+  } catch { /* відповідь обірвалася: спробуємо наступного разу */ } finally { busy = false; }
 }
 
 raw = clean($('main').innerHTML);
