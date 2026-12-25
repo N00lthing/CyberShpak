@@ -300,9 +300,9 @@ export async function setScore(db: D1Database, c: Cup, actor: User, m: Match, s:
     ua = `Технічна поразка: ${c.team(s.loser)!.name}`; en = `Walkover loss: ${c.team(s.loser)!.name}`;
   } else {
     const { a, b } = s, maps = s.maps.map((x) => ({ map: x.map.trim().slice(0, 30), a: x.a, b: x.b })), need = (m.best_of + 1) / 2;
+    if (maps.some((x) => !goals(x.a) || !goals(x.b) || x.a === x.b)) throw new Oops('Перевірте рахунок на картах: нічиєї не буває.', 'Check the map scores: there are no draws.');
     if (!goals(a) || !goals(b) || a === b) throw new Oops('Перевірте рахунок: нічиєї не буває.', 'Check the score: there are no draws.');
     if (m.best_of > 1 && (Math.max(a, b) !== need || Math.min(a, b) >= need)) throw new Oops(`Матч грають до ${need} виграних карт.`, `The match is played to ${need} won maps.`);
-    if (maps.some((x) => !goals(x.a) || !goals(x.b) || x.a === x.b)) throw new Oops('Перевірте рахунок на картах: нічиєї не буває.', 'Check the map scores: there are no draws.');
     if (maps.length && (m.best_of === 1 ? maps.length > 1 || maps[0]!.a !== a || maps[0]!.b !== b : maps.filter((x) => x.a > x.b).length !== a || maps.filter((x) => x.b > x.a).length !== b)) throw new Oops('Рахунок на картах не збігається із загальним.', 'The map scores do not match the total.');
     next = { ...m, status: 'done', finished_at: m.finished_at ?? c.now, score_a: a, score_b: b, maps, winner: a > b ? m.team_a : m.team_b, how: '', manual: 1, saved_by: who, reason: why };
     ua = `${m.status === 'done' ? 'Виправляє' : 'Вносить'} рахунок ${a}:${b}`; en = `${m.status === 'done' ? 'Corrects' : 'Enters'} the score ${a}:${b}`;
@@ -328,7 +328,7 @@ export type SeekerForm = { hash: string; user: User | null; nickname: string; le
 const canSeek = (c: Cup) => ['soon', 'join', 'full'].includes(c.phase);
 export async function addSeeker(db: D1Database, c: Cup, s: SeekerForm) {
   const nickname = s.nickname.trim(), contact = s.contact.trim();
-  if (!canSeek(c)) throw new Oops('Запис для гравців без команди вже закрито.', 'Sign-up for players without a team is closed.', 409);
+  if (!canSeek(c)) throw new Oops('Заявки від гравців без команди вже закрито.', 'Sign-up for players without a team is closed.', 409);
   if (!nickname || nickname.length > 40) throw new Oops('Впишіть свій нік, до 40 символів.', 'Enter your nickname, up to 40 characters.');
   if (contact.length < 3 || contact.length > 120) throw new Oops('Впишіть контакт, за яким клуб вас знайде.', 'Enter a contact so the club can reach you.');
   if (!levelOk(s.level)) throw new Oops('Рівень FACEIT буває від 1 до 10.', 'FACEIT levels go from 1 to 10.');
@@ -338,12 +338,12 @@ export async function addSeeker(db: D1Database, c: Cup, s: SeekerForm) {
       WHERE (SELECT count(*) FROM seekers WHERE tournament_id = ?1) < 200 OR EXISTS (SELECT 1 FROM seekers WHERE tournament_id = ?1 AND hash = ?2)
     ON CONFLICT (tournament_id, hash) DO UPDATE SET user_id = excluded.user_id, nickname = excluded.nickname, level = excluded.level, role = excluded.role, contact = excluded.contact, created_at = excluded.created_at, state = 'wait', team_id = NULL, note = ''`)
     .bind(c.t.id, s.hash, s.user?.id ?? null, nickname, s.level, s.role, contact, c.now).run();
-  if (!r.meta.changes) throw new Oops('Записів уже забагато. Напишіть клубу.', 'There are too many sign-ups. Please contact the club.', 409);
+  if (!r.meta.changes) throw new Oops('Заявок уже забагато. Напишіть клубу.', 'There are too many sign-ups. Please contact the club.', 409);
 }
 export const seekerBy = (c: Cup, hash: string | undefined) => (hash ? c.seekers.find((s) => s.hash === hash) : undefined);
 export const cancelSeeker = (db: D1Database, c: Cup, hash: string) => db.prepare("UPDATE seekers SET state = 'gone', contact = '', note = '', team_id = NULL WHERE tournament_id = ? AND hash = ?").bind(c.t.id, hash).run();
 export async function answerSeeker(db: D1Database, c: Cup, id: number, state: Seeker['state'], team: number | null, note: string) {
-  if (!c.seekers.some((s) => s.id === id)) throw new Oops('Такого запису немає.', 'There is no such sign-up.', 404);
+  if (!c.seekers.some((s) => s.id === id)) throw new Oops('Такої заявки немає.', 'There is no such sign-up.', 404);
   if (state === 'found' && team !== null && ours(c, team).state !== 'in') throw new Oops('Ця команда вже не в турнірі.', 'This team is no longer in the tournament.', 409);
   // Хто скасував запис, того клуб не повертає: контакту вже немає.
   await db.prepare("UPDATE seekers SET state = ?1, team_id = ?2, note = ?3, contact = iif(?1 = 'gone', '', contact) WHERE id = ?4 AND state != 'gone'").bind(state, state === 'found' ? team : null, state === 'wait' ? '' : note.trim().slice(0, 300), id).run();

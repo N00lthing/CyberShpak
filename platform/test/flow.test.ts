@@ -254,7 +254,12 @@ test('CS2: від чернетки до переможця через справ
   assert.equal((await req(`${T}/match/${first.id}`)).status, 404);
   [ids[0], ids[2]] = [ids[2]!, ids[0]!];
   const pairs = { ...Object.fromEntries(ids.map((x, i) => [`s${i}`, x])), ...Object.fromEntries(c.allMatches.map((m) => [`t${m.round}-${m.slot}`, kyiv(m.starts_at!).time])) };
-  assert.equal((await req(`${K}/bracket`, boss, { ...pairs, s1: ids[0]!, what: 'save' })).status, 400, 'команда не може стояти двічі');
+  const twice = await req(`${K}/bracket`, boss, { ...pairs, s1: ids[0]!, 't3-0': '23:23', what: 'save' });
+  assert.equal(twice.status, 400, 'команда не може стояти двічі');
+  assert.match(await twice.text(), /name="t3-0" value="23:23"/, 'після помилки правки лишаються у формі');
+  const past = await req(`${K}/move`, boss, { what: 'move', date: '2020-01-01', time: '18:00', reason: 'Немає світла' });
+  assert.equal(past.status, 400);
+  assert.match(await past.text(), /Немає світла/);
   await ok(`${K}/bracket`, boss, { ...pairs, what: 'publish' });
   c = await cup();
   assert.equal(String(c.rounds[0]![0]!.team_a), ids[0], 'опубліковано саме те, що було у формі');
@@ -286,8 +291,17 @@ test('CS2: від чернетки до переможця через справ
   c = await cup();
   assert.equal(c.match(m.id)!.winner, m.team_b, 'рахунок клубу FACEIT не перезаписує');
   assert.ok(c.winner);
+  // Фінал до двох перемог: у формі лише карти, загальний рахунок рахує сервер.
+  const f = c.final!, F = `${K}/score/${f.id}`, maps = { kind: 'score', a0: '5', b0: '13', a1: '13', b1: '7', a2: '9', b2: '13', why: 'Виправляємо фінал', version: String(f.version) };
+  assert.equal((await req(F, boss, { ...maps, a2: '', b2: '' })).status, 400, '1:1 це ще не кінець');
+  await ok(F, boss, maps);
+  c = await cup();
+  assert.deepEqual([c.final!.score_a, c.final!.score_b, c.winner!.id], [1, 2, f.team_b]);
+  assert.match(await ok(`${K}/night`, boss), /Рахунок фіналу 2 : 1/);
+  assert.doesNotMatch(await ok(`${T}/teams/${c.winner!.id}`), /\(ви\)/, 'гість не бачить чужу команду як свою');
+  assert.match((await req(`/my/${slug}`)).headers.get('location')!, /with=faceit/);
   await ok(`${K}/finish`, boss, {});
-  assert.match(await ok(T), new RegExp(c.winner.name));
+  assert.match(await ok(T), new RegExp(c.winner!.name));
   assert.equal((await req(at, boss, { ...sc, version: '99' })).status, 409, 'завершений турнір не змінити');
   for (const p of ['/', `${T}/bracket`, `/my/${slug}`, `${T}/match/${c.final!.id}`]) await ok(p, people[0]!);
   assert.equal((await req(`${T}/register`, people[0]!, { region: 'on', rules: 'on' })).status, 404, 'реєстрація Hearthstone турніру CS2 не бачить');

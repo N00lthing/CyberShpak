@@ -24,12 +24,17 @@ export const sideName = (v: View, c: Cup, m: Match, side: 0 | 1) => {
   return from ? v._(`Переможець: ${matchName(v, c, from).toLowerCase()}`, `Winner of ${matchName(v, c, from).toLowerCase()}`) : v._('Ще невідомо', 'To be decided');
 };
 export const formatName = (v: View, m: Pick<Match, 'best_of'>) => (m.best_of === 1 ? v._('Одна карта', 'One map') : v._('До двох перемог', 'Best of three'));
-export const stateText = (v: View, c: Cup, m: Match) => ({
+export const stateText = (v: View, c: Cup, m: Match) => (c.t.status === 'cancelled' && m.status !== 'done' ? v._('Скасовано', 'Cancelled') : ({
   tbd: m.starts_at ? time(m.starts_at) : v._('Час згодом', 'Time to come'), time: m.starts_at ? time(m.starts_at) : v._('Час згодом', 'Time to come'),
   live: v._('Триває', 'Live'), await: v._('Очікуємо рахунок', 'Waiting for the score'), done: v._('Зіграно', 'Played'), walkover: v._('Технічна поразка', 'Walkover'), bye: v._('Далі без матчу', 'Through without a match'),
-})[c.state(m)];
+})[c.state(m)]);
+/** Турнір скасовано: про це кажуть усі його сторінки, а не лише головна. */
+export const offNote = (v: View, c: Cup) => (c.t.status === 'cancelled' ? card('dark', h3(v._('Турнір скасовано', 'The tournament is cancelled')), c.t.reason ? p(v._(`Причина: ${c.t.reason}`, `Reason: ${c.t.reason}`)) : '') : '');
 /** Рахунок рядком «13 : 9» або порожньо. */
 export const score = (m: Match) => (m.score_a === null || m.score_b === null ? '' : `${m.score_a} : ${m.score_b}`);
+
+/** Рахунок фіналу з боку переможця: спершу його число. */
+export const finalScore = (m: Match) => (score(m) && m.winner === m.team_b ? `${m.score_b} : ${m.score_a}` : score(m));
 
 /** Один матч: дві команди, рахунок і стан словом. */
 export function tie(v: View, c: Cup, m: Match, me?: Team) {

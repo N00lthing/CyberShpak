@@ -2,7 +2,7 @@
 import { html, nb, page, svg, time, when, type Kid, type View } from './layout.ts';
 import { crowd, emptyWire, sitters } from './birds.ts';
 import { act, band, body, card, field, h2, h3, hero, info, link, list, more, now, p, row, select, steps, tag, text, title, two } from './parts.ts';
-import { bracket, cs, cupLine, cupWire, formatName, freshness, mapsList, matchName, out, roleName, rosterList, roundName, score, sideName, staleNote, stateText, teamsN, teamWire, tie, versus } from './cs2-parts.ts';
+import { bracket, cs, cupLine, cupWire, finalScore, formatName, freshness, mapsList, matchName, offNote, out, roleName, rosterList, roundName, score, sideName, staleNote, stateText, teamsN, teamWire, tie, versus } from './cs2-parts.ts';
 import { INSTAGRAM, donate, rules } from './player.ts';
 import { ROLES, ROSTER, type Cup, type Match, type Seeker, type Team } from '../cup.ts';
 
@@ -38,7 +38,7 @@ const howTo = (v: View) => [h2(v._('Як зібрати команду на FACE
 const seekCard = (v: View, c: Cup) => (seeking(c) ? card('line', h3(v._('Немає команди?', 'No team?')), p(v._('Залиште заявку, і клуб спробує знайти вам команду. Акаунт для цього не потрібен.', 'Leave a request and the club will try to find you a team. No account needed.')), link(`${at(c)}/seek`, v._('Шукаю команду', 'Find me a team'), 'o')) : '');
 const winnerTop = (v: View, c: Cup) => {
   const f = c.final!, w = c.winner!;
-  return html`<div class="winner">${tag(v._('Завершено', 'Finished'), true)}<p><b>${v._('Переможець', 'Winner')}</b></p><h1>${w.name}</h1>${score(f) ? html`<h2>${v._('Фінал', 'Final')} ${f.winner === f.team_a ? score(f) : `${f.score_b} : ${f.score_a}`}</h2>` : ''}<p>${title(v, c.t)}, ${when(v, c.t.starts_at)}</p><div class="birds">${svg(crowd(true))}</div></div>`;
+  return html`<div class="winner">${tag(v._('Завершено', 'Finished'), true)}<p><b>${v._('Переможець', 'Winner')}</b></p><h1>${w.name}</h1>${score(f) ? html`<h2>${v._('Фінал', 'Final')} ${finalScore(f)}</h2>` : ''}<p>${title(v, c.t)}, ${when(v, c.t.starts_at)}</p><div class="birds">${svg(crowd(true))}</div></div>`;
 };
 
 /** Сторінка турніру CS2 для всіх. */
@@ -52,7 +52,7 @@ export function cupPage(v: View, c: Cup) {
   if (ph === 'finished') return show(c.winner ? winnerTop(v, c) : hero(_('Завершено', 'Finished'), { line: L, sub: S, birds: crowd(true) }), html`<div class="acts">${link(`${url}/bracket`, _('Дивитися всю сітку', 'See the whole bracket'))}${link(`${url}/teams`, _('Команди', 'Teams'), 'o')}</div>`, c.final ? [h2(_('Фінал', 'Final')), ties(v, c, [c.final], me)] : '', rules(v, c));
   if (ph === 'live') {
     const r = openRound(c), on = c.allMatches.filter((m) => ['live', 'await'].includes(c.state(m))), next = c.allMatches.filter((m) => c.state(m) === 'time');
-    return show(hero(c.rounds.length ? _(`Триває: ${roundName(v, c, r).toLowerCase()}`, `Live: ${roundName(v, c, r).toLowerCase()}`) : _('Турнір триває', 'The tournament is live'), { line: L, sub: S, birds: wire([640, 620]), card: mine ?? now(v, _('Дивіться сітку', 'Watch the bracket'), p(_('Рахунки оновлюються самі.', 'Scores update by themselves.')), link(`${url}/bracket`, _('Відкрити сітку', 'Open the bracket'))) }),
+    return show(hero(c.rounds.length ? _(`Триває: ${roundName(v, c, r).toLowerCase()}`, `Live: ${roundName(v, c, r).toLowerCase()}`) : _('Турнір триває', 'The tournament is live'), { line: L, sub: S, birds: wire([640, 620]), card: mine ?? now(v, _('Дивіться сітку', 'Watch the bracket'), p(c.stale ? _('Там останні відомі рахунки.', 'It has the latest known scores.') : _('Рахунки оновлюються самі.', 'Scores update by themselves.')), link(`${url}/bracket`, _('Відкрити сітку', 'Open the bracket'))) }),
       staleNote(v, c), on.length ? [h2(_('Зараз', 'Now')), ties(v, c, on, me)] : '', next.length ? [h2(_('Далі', 'Next')), ties(v, c, next, me)] : '', mine ? html`<div class="acts">${link(`${url}/bracket`, _('Відкрити сітку', 'Open the bracket'), 'o')}</div>` : '', freshness(v, c), base);
   }
   if (ph === 'bracket') {
@@ -74,7 +74,7 @@ export function cupPage(v: View, c: Cup) {
 export function teamsPage(v: View, c: Cup) {
   const { _ } = v, me = c.of(v.user), open = c.phase === 'join';
   if (!c.teams.length) return page(v, _('Команди', 'Teams'), 'list', hero(_('Команд ще немає', 'No teams yet'), { line: cupLine(v, c), sub: cs(v), birds: emptyWire(), card: info(open ? _('Ваша може бути першою', 'Yours can be the first') : _('Команди з’являться тут', 'Teams will appear here'), p(_('Команда з’являється за кілька хвилин після реєстрації на FACEIT.', 'A team appears a few minutes after it registers on FACEIT.')), open ? out(c.t.faceit_url, _('Зареєструвати команду', 'Register a team')) : link(at(c), _('До турніру', 'To the tournament'))) }));
-  return page(v, _('Команди', 'Teams'), 'list', [band(_('Команди', 'Teams'), html`<p class="tags">${tag(_(`${c.teams.length} з ${c.t.places}`, `${c.teams.length} of ${c.t.places}`), true)}</p><p>${cupLine(v, c)}</p>`), body(two([teamRows(v, c, me), freshness(v, c)], [open ? card('line', h3(_(`Вільно місць: ${c.free}`, `Places left: ${c.free}`)), p(_('Нову команду реєструє капітан на FACEIT.', 'The captain registers a new team on FACEIT.')), out(c.t.faceit_url, _('Зареєструвати команду', 'Register a team'))) : '', link(at(c), _('До турніру', 'To the tournament'), 'o')], 'form'))]);
+  return page(v, _('Команди', 'Teams'), 'list', [band(_('Команди', 'Teams'), html`<p class="tags">${tag(_(`${c.teams.length} з ${c.t.places}`, `${c.teams.length} of ${c.t.places}`), true)}</p><p>${cupLine(v, c)}</p>`), body(offNote(v, c), two([teamRows(v, c, me), freshness(v, c)], [open ? card('line', h3(_(`Вільно місць: ${c.free}`, `Places left: ${c.free}`)), p(_('Нову команду реєструє капітан на FACEIT.', 'The captain registers a new team on FACEIT.')), out(c.t.faceit_url, _('Зареєструвати команду', 'Register a team'))) : '', link(at(c), _('До турніру', 'To the tournament'), 'o')], 'form'))]);
 }
 
 export function teamPage(v: View, c: Cup, team: Team) {
@@ -82,8 +82,8 @@ export function teamPage(v: View, c: Cup, team: Team) {
   const you = me?.id === team.id ? `m${c.allMembers.find((m) => m.faceit_id === v.user?.faceit_id && !m.sub)?.id}` : undefined;
   const st = gone ? _('Не бере участі', 'Not playing') : c.winner?.id === team.id ? _('Переможець турніру', 'Tournament winner') : lost ? _('Завершили виступ', 'Out of the tournament') : c.short(team.id) ? _(`У складі ${n} з ${ROSTER}`, `${n} of ${ROSTER} in the line-up`) : _('Склад повний', 'Full line-up');
   return page(v, team.name, 'list', [hero(team.name, { tag: st, line: title(v, c.t), sub: when(v, c.t.starts_at), long: true, birds: gone ? emptyWire() : teamWire(v, c, team, { you, star: you ?? null }) }), body(
-    gone ? card('dark', h3(_('Команда вибула з турніру', 'The team has left the tournament')), p(_('Її реєстрацію знято. Для подробиць напишіть клубу.', 'Its registration was removed. Contact the club for details.'))) : c.short(team.id) ? card('dark', h3(_('У команді бракує гравців', 'The team is short of players')), p(_('Для матчу потрібно п’ятеро. Капітан додає гравців на FACEIT.', 'A match needs five. The captain adds players on FACEIT.'))) : '',
-    two([h2(_('Склад', 'Line-up')), c.members(team.id).length ? rosterList(v, c, team, v.user?.faceit_id) : p(_('Складу ще немає.', 'No line-up yet.'), 'muted')], [h2(_('Матчі', 'Matches')), ms.length ? ties(v, c, ms, team) : p(gone ? _('Матчів немає.', 'No matches.') : _('Матчі з’являться разом із сіткою.', 'Matches will appear with the bracket.'), 'muted')]),
+    offNote(v, c), gone ? card('dark', h3(_('Команда вибула з турніру', 'The team has left the tournament')), p(_('Її реєстрацію знято. Для подробиць напишіть клубу.', 'Its registration was removed. Contact the club for details.'))) : c.short(team.id) && c.phase !== 'cancelled' ? card('dark', h3(_('У команді бракує гравців', 'The team is short of players')), p(_('Для матчу потрібно п’ятеро. Капітан додає гравців на FACEIT.', 'A match needs five. The captain adds players on FACEIT.'))) : '',
+    two([h2(_('Склад', 'Line-up')), c.members(team.id).length ? rosterList(v, c, team, v.user?.faceit_id) : p(_('Складу ще немає.', 'No line-up yet.'), 'muted')], [h2(_('Матчі', 'Matches')), ms.length ? ties(v, c, ms, me) : p(gone ? _('Матчів немає.', 'No matches.') : _('Матчі з’являться разом із сіткою.', 'Matches will appear with the bracket.'), 'muted')]),
     html`<div class="acts">${link(`${at(c)}/teams`, _('Усі команди', 'All teams'), 'o')}${team.faceit_url ? out(team.faceit_url, _('Команда на FACEIT', 'Team on FACEIT'), 'o') : ''}</div>`)]);
 }
 
@@ -97,15 +97,15 @@ export function bracketPage(v: View, c: Cup, round?: number) {
 
 export function matchPage(v: View, c: Cup, m: Match) {
   const { _ } = v, st = c.state(m), me = c.of(v.user), A = c.team(m.team_a), B = c.team(m.team_b), w = c.team(m.winner), sc = score(m), played = st === 'done' || (st === 'live' && !!sc);
-  const mid = played ? html`<span class="vs-mid">${sc}</span>` : st === 'walkover' || st === 'bye' ? '–' : m.starts_at ? html`<span class="vs-mid t">${time(m.starts_at)}</span>` : '–';
-  const note = ({
+  const mid = played ? html`<span class="vs-mid">${sc}</span>` : st === 'walkover' || st === 'bye' || c.phase === 'cancelled' ? '–' : m.starts_at ? html`<span class="vs-mid t">${time(m.starts_at)}</span>` : '–';
+  const off = c.phase === 'cancelled' && m.status !== 'done', note = off ? '' : ({
     tbd: _('Суперників визначать попередні матчі.', 'Earlier matches decide who plays here.'), time: '', live: sc ? '' : _('Рахунок з’явиться тут, щойно його передасть FACEIT.', 'The score will appear here once FACEIT sends it.'),
     await: _('Час матчу минув, а рахунку ще немає. Якщо FACEIT його не передасть, рахунок внесе клуб.', 'The match time has passed but there is no score yet. If FACEIT does not send it, the club will enter it.'),
     done: w ? _(`Перемога: ${w.name}`, `Winner: ${w.name}`) : '', walkover: w ? _(`Далі проходить ${w.name}`, `${w.name} goes through`) : '', bye: w ? _(`${w.name} проходить далі без матчу`, `${w.name} goes through without a match`) : '',
   })[st];
   const squad = (t: Team | undefined, i: 0 | 1) => [h2(sideName(v, c, m, i)), t ? [rosterList(v, c, t, me?.id === t.id ? v.user?.faceit_id : null), html`<div class="acts">${link(`${at(c)}/teams/${t.id}`, _('Сторінка команди', 'Team page'), 'o', true)}</div>`] : p(st === 'bye' ? _('Команда проходить далі, бо пари для неї немає.', 'The team goes through because there is no one to pair it with.') : _('Команда ще невідома.', 'The team is not known yet.'), 'muted')];
-  return page(v, matchName(v, c, m), me ? 'my' : 'list', [html`<div class="match-top"><p class="tags">${tag(stateText(v, c, m).match(/^\d/) ? _('Попереду', 'Upcoming') : stateText(v, c, m), true)}${tag(matchName(v, c, m))}</p>${versus(v, c, m, mid)}${played ? html`<p class="vh">${_(`Рахунок ${sc}`, `Score ${sc}`)}</p>` : ''}<div><p><b>${m.starts_at ? when(v, m.starts_at) : _('Час оголосимо згодом', 'Time to be announced')}</b></p><p class="muted">${formatName(v, m)}</p></div>${note ? p(note) : ''}${m.faceit_url && A && B ? html`<div class="acts">${matchBtn(v, m, st === 'live' || st === 'time' ? '' : 'o')}</div>` : ''}</div>`, body(
-    staleNote(v, c), m.manual ? card('line', h3(st === 'walkover' ? _('Рішення вніс клуб', 'Entered by the club') : _('Рахунок вніс клуб', 'Score entered by the club')), m.reason ? p(_(`Причина: ${m.reason}`, `Reason: ${m.reason}`)) : '') : '',
+  return page(v, matchName(v, c, m), me ? 'my' : 'list', [html`<div class="match-top"><p class="tags">${tag(stateText(v, c, m).match(/^\d/) ? _('Попереду', 'Upcoming') : stateText(v, c, m), true)}${tag(matchName(v, c, m))}</p>${versus(v, c, m, mid)}${played ? html`<p class="vh">${_(`Рахунок ${sc}`, `Score ${sc}`)}</p>` : ''}${st === 'bye' || off ? '' : html`<div><p><b>${m.starts_at ? when(v, m.starts_at) : _('Час оголосимо згодом', 'Time to be announced')}</b></p><p class="muted">${formatName(v, m)}</p></div>`}${note ? p(note) : ''}${m.faceit_url && A && B && !off ? html`<div class="acts">${matchBtn(v, m, st === 'live' || st === 'time' ? '' : 'o')}</div>` : ''}</div>`, body(
+    offNote(v, c), staleNote(v, c), m.manual ? card('line', h3(st === 'walkover' ? _('Рішення вніс клуб', 'Entered by the club') : _('Рахунок вніс клуб', 'Score entered by the club')), m.reason ? p(_(`Причина: ${m.reason}`, `Reason: ${m.reason}`)) : '') : '',
     m.best_of > 1 && m.maps.length ? html`<section class="stack narrow">${h2(_('Карти', 'Maps'))}${mapsList(v, m)}</section>` : played && m.maps[0]?.map ? p(_(`Карта: ${m.maps[0].map}`, `Map: ${m.maps[0].map}`)) : '',
     two(squad(A, 0), squad(B, 1)), html`<div class="bar"><div>${freshness(v, c)}</div>${link(`${at(c)}/bracket?r=${m.round}`, _('До сітки', 'To the bracket'), 'o')}</div>`)], { live: live(c) });
 }

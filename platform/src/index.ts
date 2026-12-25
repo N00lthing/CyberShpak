@@ -32,7 +32,7 @@ const NOTES = {
   moved: ['Турнір перенесено. Чекаємо на підтвердження гравців.', 'The tournament is moved. Waiting for players to confirm.'], off: ['Турнір скасовано.', 'The tournament is cancelled.'],
   groups: ['Групи складено. Перевірте склад і суддів.', 'Groups are made. Check the players and judges.'], started: ['Турнір почався. Судді збирають перші лобі.', 'The tournament has started. Judges are gathering the first lobbies.'],
   final: ['Фінал підтверджено.', 'The final is confirmed.'], finished: ['Турнір завершено. Результати остаточні.', 'The tournament is finished. Results are final.'], done: ['Готово.', 'Done.'],
-  linked: ['Акаунт під’єднано.', 'The account is connected.'], seek: ['Клуб бачить ваш запис.', 'The club can see your request.'], unseek: ['Запис скасовано, контакт видалено.', 'The request is cancelled and your contact is deleted.'],
+  linked: ['Акаунт під’єднано.', 'The account is connected.'], seek: ['Клуб бачить вашу заявку.', 'The club can see your request.'], unseek: ['Заявку скасовано, контакт видалено.', 'The request is cancelled and your contact is deleted.'],
   sync: ['Дані з FACEIT оновлено.', 'FACEIT data is updated.'], nosync: ['FACEIT не віддав дані. Показуємо останні відомі.', 'FACEIT did not return the data. Showing the last known.'],
   shut: ['Набір закрито. Можна складати сітку.', 'Entry is closed. You can make the bracket.'], bracket: ['Сітку складено. Перевірте пари й час.', 'The bracket is made. Check the pairs and times.'], shown: ['Сітку опубліковано.', 'The bracket is published.'],
   score: ['Рахунок збережено.', 'The score is saved.'], cupmoved: ['Турнір перенесено, час матчів зсунуто.', 'The tournament is moved, match times are shifted.'],
@@ -96,6 +96,8 @@ const isCup = async (c: C) => (await c.env.DB.prepare('SELECT game FROM tourname
 const id = (s: string | undefined) => { const n = Number(s); if (!Number.isSafeInteger(n) || n < 1) throw new Oops('Такої сторінки немає.', 'There is no such page.', 404); return n; };
 const need = (c: C): User => { const u = c.get('v').user; if (!u) throw new Oops('Спершу увійдіть.', 'Sign in first.', 403); return u; };
 type Form = Record<string, string | File | (string | File)[]>;
+/** Що було у формі: після помилки показуємо її такою самою. */
+const kept = (b: Form) => Object.fromEntries(Object.entries(b).filter((p): p is [string, string] => typeof p[1] === 'string'));
 const form = (c: C) => c.req.parseBody() as Promise<Form>;
 const str = (b: Form, k: string, max = 500) => (typeof b[k] === 'string' ? (b[k] as string).replace(/\r\n/g, '\n').trim().slice(0, max) : '');
 const mail = (s: string) => { if (s && !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(s)) throw new Oops('Перевірте адресу пошти.', 'Check the email address.'); return s; };
@@ -210,7 +212,7 @@ app.post('/t/:slug/register', async (c) => {
     canJoin(f);
     await db.register(c.env.DB, f, user);
   } catch (e) {
-    if (e instanceof Oops) return c.html(pl.registerPage(v, f, v._(e.ua, e.en)), e.status);
+    if (e instanceof Oops) return c.html(pl.registerPage(v, f, v._(e.ua, e.en), kept(b)), e.status);
     throw e;
   }
   await db.saveProfile(c.env.DB, user);
@@ -256,7 +258,7 @@ app.get('/my', async (c) => {
 });
 app.get('/my/:slug', async (c) => {
   const v = c.get('v');
-  if (v.user && (await isCup(c))) { const x = await cup(c); return c.html(c2.myCup(v, x, x.of(v.user) ?? null)); }
+  if (await isCup(c)) { if (!v.user) return c.redirect(`/login?with=faceit&next=${encodeURIComponent(v.path)}`, 303); const x = await cup(c); return c.html(c2.myCup(v, x, x.of(v.user) ?? null)); }
   return v.user ? c.html(pl.myPage(v, await full(c))) : c.redirect(`/login?next=${encodeURIComponent(v.path)}`, 303);
 });
 app.get('/profile', async (c) => { const v = c.get('v'); return v.user ? c.html(pl.profilePage(v, await db.mine(c.env.DB, v.user))) : c.redirect('/login?next=/profile', 303); });
@@ -398,7 +400,7 @@ app.post('/club/:slug/move', async (c) => {
       if (!s) throw new Oops('Перевірте дату й час.', 'Check the date and time.');
       await cs.postponeCup(c.env.DB, x, s, reason, v.user!);
       return go(c, `/club/${x.t.slug}/teams`, 'cupmoved');
-    } catch (e) { if (e instanceof Oops) return c.html(cc.cupMovePage(v, x, v._(e.ua, e.en)), e.status); throw e; }
+    } catch (e) { if (e instanceof Oops) return c.html(cc.cupMovePage(v, x, v._(e.ua, e.en), kept(b)), e.status); throw e; }
   }
   const v = c.get('v'), f = await full(c), b = await form(c), reason = str(b, 'reason', 300);
   try {
@@ -408,7 +410,7 @@ app.post('/club/:slug/move', async (c) => {
     if (!s || !by) throw new Oops('Перевірте дату й час.', 'Check the date and time.');
     await db.postpone(c.env.DB, f, s, by, reason, v.user!);
     return go(c, `/club/${f.t.slug}/entries`, 'moved');
-  } catch (e) { if (e instanceof Oops) return c.html(cl.movePage(v, f, v._(e.ua, e.en)), e.status); throw e; }
+  } catch (e) { if (e instanceof Oops) return c.html(cl.movePage(v, f, v._(e.ua, e.en), kept(b)), e.status); throw e; }
 });
 app.get('/club/:slug/entries', async (c) => c.html(cl.entriesPage(c.get('v'), await full(c), c.req.query('f') ?? '', Number(c.req.query('id')) || null)));
 app.post('/club/:slug/entry', async (c) => {
@@ -480,7 +482,7 @@ app.post('/club/:slug/teams', async (c) => {
     }
   } catch (e) {
     if (!(e instanceof Oops)) throw e;
-    return c.html(cc.clubTeams(v, x, { sel: Number(b.id) || undefined, add: b.what === 'save' && !b.id, error: v._(e.ua, e.en), form: Object.fromEntries(Object.entries(b).filter((p): p is [string, string] => typeof p[1] === 'string')), ...key(c) }), e.status);
+    return c.html(cc.clubTeams(v, x, { sel: Number(b.id) || undefined, add: b.what === 'save' && !b.id, error: v._(e.ua, e.en), form: kept(b), ...key(c) }), e.status);
   }
 });
 app.get('/club/:slug/seekers', async (c) => c.html(cc.clubSeekers(c.get('v'), await cup(c), { sel: Number(c.req.query('id')) || undefined })));
@@ -509,7 +511,7 @@ app.post('/club/:slug/bracket', async (c) => {
       case 'hide': await cs.hideBracket(D, x, u); return go(c, to, 'done');
       default: throw new Oops('Невідома дія.', 'Unknown action.');
     }
-  } catch (e) { if (e instanceof Oops) return c.html(cc.clubBracket(v, await cup(c), v._(e.ua, e.en)), e.status); throw e; }
+  } catch (e) { if (e instanceof Oops) return c.html(cc.clubBracket(v, await cup(c), v._(e.ua, e.en), undefined, kept(b)), e.status); throw e; }
 });
 app.get('/club/:slug/night', async (c) => c.html(cc.clubNight(c.get('v'), await cup(c))));
 app.get('/club/:slug/score/:id', async (c) => { const x = await cup(c); return c.html(cc.scorePage(c.get('v'), x, matchOf(c, x, c.req.param('id')), {})); });
@@ -520,7 +522,9 @@ app.post('/club/:slug/score/:id', async (c) => {
   try {
     if (!kind) throw new Oops('Невідома дія.', 'Unknown action.');
     const maps = [0, 1, 2].flatMap((i) => { const a = n(f[`a${i}`]), z = n(f[`b${i}`]); return a === null && z === null ? [] : [{ map: f[`map${i}`] ?? '', a: a ?? NaN, b: z ?? NaN }]; });
-    const r = await cs.setScore(c.env.DB, x, u, m, { version: Number(b.version), kind, a: n(f.a) ?? NaN, b: n(f.b) ?? NaN, maps, loser: n(f.loser), why: f.why ?? '', force: b.force === '1' });
+    // До двох перемог: загальний рахунок рахуємо з карт, окремих полів для нього у формі немає.
+    const [a, z] = m.best_of > 1 ? [maps.filter((g) => g.a > g.b).length, maps.filter((g) => g.b > g.a).length] : [n(f.a) ?? NaN, n(f.b) ?? NaN];
+    const r = await cs.setScore(c.env.DB, x, u, m, { version: Number(b.version), kind, a, b: z, maps, loser: n(f.loser), why: f.why ?? '', force: b.force === '1' });
     if (r === 'warn') return c.html(cc.scorePage(v, x, m, { form: f, warn: true }), 409);
   } catch (e) {
     if (!(e instanceof Oops)) throw e;
