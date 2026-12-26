@@ -1,0 +1,25 @@
+{
+  "name": "cyber-shpak-platform",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev --port 8787",
+    "demo": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file scripts/demo.sql",
+    "check": "tsc --noEmit",
+    "test": "node --test test/rules.test.ts test/cs2.test.ts",
+    "test:flow": "node --test test/flow.test.ts"
+  },
+  "dependencies": {
+    "hono": "^5.0.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^26.6.12",
+    "sql.js": "^1.17.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

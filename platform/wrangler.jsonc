@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cyber-shpak-platform",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public" },
+  // Локально база лежить у .wrangler/. Справжній id з'явиться після `wrangler d1 create`.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cyber-shpak", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}
