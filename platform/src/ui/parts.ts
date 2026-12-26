@@ -19,9 +19,9 @@ export const h2 = (t: string) => html`<h2>${nb(t)}</h2>`;
 export const h3 = (t: string) => html`<h3>${nb(t)}</h3>`;
 export const p = (t: string, cls = '') => html`<p class="${cls}">${nb(t)}</p>`;
 export const link = (href: string, t: string, kind: '' | 'o' | 't' = '', mini = false) => html`<a class="btn ${kind} ${mini ? 'mini' : ''}" href="${href}">${t}</a>`;
-/** Кнопка-форма: одна дія, одна кнопка. */
-export const act = (action: string, t: string, kind: '' | 'o' | 't' = '', o: { mini?: boolean; data?: Record<string, string | number>; sure?: string; off?: boolean } = {}) =>
-  html`<form method="post" action="${action}" ${o.sure ? svg(`data-sure="${o.sure.replace(/"/g, '&quot;')}"`) : ''}>${Object.entries(o.data ?? {}).map(([k, x]) => html`<input type="hidden" name="${k}" value="${x}">`)}<button class="btn ${kind} ${o.mini ? 'mini' : ''}" ${o.off ? svg('disabled') : ''}>${t}</button></form>`;
+/** Кнопка-форма: одна дія, одна кнопка. sure: перепитати; hold: ще й потримати кнопку, бо дію важко повернути. */
+export const act = (action: string, t: string, kind: '' | 'o' | 't' = '', o: { mini?: boolean; data?: Record<string, string | number>; sure?: string; hold?: boolean; off?: boolean } = {}) =>
+  html`<form method="post" action="${action}" ${o.sure ? svg(`data-sure="${o.sure.replace(/"/g, '&quot;')}"${o.hold ? ' data-hold' : ''}`) : ''}>${Object.entries(o.data ?? {}).map(([k, x]) => html`<input type="hidden" name="${k}" value="${x}">`)}<button class="btn ${kind} ${o.mini ? 'mini' : ''}" ${o.off ? svg('disabled') : ''}>${t}</button></form>`;
 export const copy = (v: View, tagText: string) => html`<button type="button" class="btn o mini" data-copy="${tagText}" data-done="${v._('Скопійовано', 'Copied')}" aria-label="${v._('Копіювати', 'Copy')} ${tagText}">${v._('Копіювати', 'Copy')}</button>`;
 export const row = (a: Kid, sub?: Kid, right?: Kid, me = false) => html`<li class="row${me ? ' me' : ''}"><div><b>${a}</b>${sub ? html`<small>${sub}</small>` : ''}</div>${right ? html`<div class="acts">${right}</div>` : ''}</li>`;
 export const list = (...x: Kid[]) => html`<ul class="rows">${x}</ul>`;

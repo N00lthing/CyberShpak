@@ -18,7 +18,7 @@ const page = swap(read('public/app.js'), [
   ["raw = clean($('main').innerHTML);\nsetup();\n", "const seat = () => { if ($('.toast') && $('.hero')) $$('.hero [data-b]').filter((b) => b.querySelector('path[d^=\"M-10 -31C\"]')).forEach((b) => b.classList.add('land')); };\nconst page = { toast, ready() { sending = false; raw = clean($('main').innerHTML); setup(); seat(); } };\nwindow.page = page;\n"],
   [/\nif \(\$\('\.toast'\) && \$\('\.hero'\)\).*\n/g, '\n'],
 ]);
-writeFileSync(`${out}/page.js`, page);
+writeFileSync(`${out}/page.js`, `${page}\n${read('public/flock.js')}`);
 // Шрифти вкладаємо в стилі: у рамці claude.ai сторінка не має свого походження, і браузер не дав би їх завантажити.
 writeFileSync(`${out}/style.css`, read('public/style.css').replace(/url\(\/(fonts\/[\w-]+\.woff2)\)/g, (_x, f) => `url(data:font/woff2;base64,${readFileSync(`${root}/public/${f}`, 'base64')})`));
 for (const [a, b] of [['public/logo.png', 'logo.png'], ['prototype/index.html', 'index.html'], ['node_modules/sql.js/dist/sql-asm.js', 'sql-asm.js']] as const) cpSync(`${root}/${a}`, `${out}/${b}`, { recursive: true });

@@ -35,7 +35,7 @@ export function page(v: View, title: string, on: 'list' | 'my' | 'profile' | 'cl
 <title>${title} · ${_('Кібер-Шпак', 'Cyber Shpak')}</title>
 <meta name="theme-color" content="#FFFFFF"><link rel="icon" href="/logo.png">
 <link rel="preload" href="/fonts/rubik-cyr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/flock.js" defer></script>
 </head>
 <body${o.live ? raw(' data-live') : ''}>
 <a class="skip" href="#main">${_('До вмісту', 'Skip to content')}</a>

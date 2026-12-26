@@ -5,16 +5,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const HATS = {
-  helmet: 'Каска', striped: 'Каска зі смугою', headset: 'Навушники збоку', headsetFront: 'Навушники спереду', beret: 'Берет', bandana: 'Бандана', cap: 'Кепка назад',
-  pirate: 'Піратський капелюх', wizard: 'Капелюх чарівника', goggles: 'Шапка з окулярами', dragon: 'Дракончик', crown: 'Корона', antlers: 'Роги лісовика', horns: 'Ріжки бешкетника', cook: 'Кухарський ковпак',
-};
-const ITEMS = {
-  rifle: 'Автомат', sniper: 'Снайперська гвинтівка', pistol: 'Пістолет', knife: 'Ніж', smoke: 'Димова граната', bomb: 'Бомба',
-  sword: 'Меч', staff: 'Посох', wrench: 'Гайковий ключ', egg: 'Драконяче яйце', shield: 'Щит', leaf: 'Листок', trident: 'Тризубець', mug: 'Кухоль',
-};
-/** Компонент має 240 на 240, його центр це центр голови (шапки) або точка між лапками (речі). */
-const MID = 120;
+/** Папка у FigCraft і ключі в коді: «Шапка / Каска (helmet)». Нова річ додається у FigCraft з новим ключем у дужках. */
+const SETS = { HATS: 'Шапка', VESTS: 'Жилет', BACKS: 'Спина', ITEMS: 'Річ' };
+/** Компонент має 320 на 320, його центр це центр голови (шапки) або точка між лапками (решта). */
+const MID = 160;
 
 /** Згортає матриці в координати і зливає заливку з обведенням того самого контуру. */
 export function flatten(svg: string, name: string) {
@@ -44,12 +38,18 @@ if (import.meta.main) {
   const [file, cli = 'figcraft-cli'] = process.argv.slice(2);
   if (!file) throw new Error('Вкажіть файл shpaky.figcraft');
   const dir = mkdtempSync(join(tmpdir(), 'shpaky-'));
-  const pull = (set: Record<string, string>, folder: string) => Object.entries(set).map(([key, name]) => {
-    const to = join(dir, `${key}.svg`), node = `${folder} / ${name}`;
-    execFileSync(cli, ['export', file, '-o', to, '--node', node], { stdio: ['ignore', 'ignore', 'inherit'] });
-    return `  ${key}: '${flatten(readFileSync(to, 'utf8'), node)}',`;
-  }).join('\n');
+  const names = execFileSync(cli, ['info', file], { encoding: 'utf8', maxBuffer: 1e8 }).matchAll(/COMPONENT "(\S+) \/ (.+) \((\w+)\)"/g);
+  const all = [...names].map(([, folder, name, key]) => ({ folder, key: key!, node: `${folder} / ${name} (${key})` }));
+  const pull = ([set, folder]: [string, string]) => {
+    const list = all.filter((x) => x.folder === folder);
+    if (!list.length) throw new Error(`У файлі немає компонентів «${folder}»`);
+    return `export const ${set} = {\n${list.map(({ key, node }) => {
+      const to = join(dir, `${folder}-${key}.svg`);
+      execFileSync(cli, ['export', file, '-o', to, '--node', node], { stdio: ['ignore', 'ignore', 'inherit'] });
+      return `  ${key}: '${flatten(readFileSync(to, 'utf8'), node)}',`;
+    }).join('\n')}\n};\n`;
+  };
   try {
-    writeFileSync(new URL('../src/ui/gear-art.ts', import.meta.url), `// Згенеровано з файла FigCraft командою node scripts/shpaky.ts. Руками не правити.\nexport const HATS = {\n${pull(HATS, 'Шапка')}\n};\nexport const ITEMS = {\n${pull(ITEMS, 'Річ')}\n};\n`);
+    writeFileSync(new URL('../src/ui/gear-art.ts', import.meta.url), `// Згенеровано з файла FigCraft командою node scripts/shpaky.ts. Руками не правити.\n${Object.entries(SETS).map(pull).join('')}`);
   } finally { rmSync(dir, { recursive: true }); }
 }

@@ -43,11 +43,13 @@ export function bird(x: number, y: number, h: number, o: Bird = {}) {
     const z = `stroke="${halo}" stroke-width="${n(k < 0.6 ? 5 / k : 7)}" stroke-linejoin="round"`;
     b += body ? `<path d="${SIDE_BODY}${TAIL}" ${z}/>` : `<path d="${FRONT_BODY}" ${z}/>`;
   }
-  if (body) b += `<path d="${TAIL}"/>${legs([-6, 14])}<path d="${SIDE_BODY}"/><path d="M-14 -86C-38 -86 -51 -66 -51 -46C-51 -34 -58 -27 -68 -21C-38 -13 -4 -24 4 -52C8 -70 0 -86 -14 -86Z" fill="${WING}"/><g fill="${PEACH}">${dots(small ? SIDE_S : SIDE)}</g>`;
-  else b += `${legs([-16, 10])}<path d="${FRONT_BODY}"/><path d="M-46 -92C-66 -70 -66 -38 -44 -22C-36 -42 -36 -70 -46 -92ZM46 -92C66 -70 66 -38 44 -22C36 -42 36 -70 46 -92Z" fill="${WING}"/><g fill="${PEACH}">${dots(small ? FRONT_S : FRONT)}</g>`;
+  if (wear?.back) b += wear.back;
+  const vest = wear?.vest ?? '';
+  if (body) b += `<path d="${TAIL}"/>${legs([-6, 14])}<path d="${SIDE_BODY}"/>${vest}<path d="M-14 -86C-38 -86 -51 -66 -51 -46C-51 -34 -58 -27 -68 -21C-38 -13 -4 -24 4 -52C8 -70 0 -86 -14 -86Z" fill="${WING}"/>${vest ? '' : `<g fill="${PEACH}">${dots(small ? SIDE_S : SIDE)}</g>`}`;
+  else b += `${legs([-16, 10])}<path d="${FRONT_BODY}"/>${vest}<path d="M-46 -92C-66 -70 -66 -38 -44 -22C-36 -42 -36 -70 -46 -92ZM46 -92C66 -70 66 -38 44 -22C36 -42 36 -70 46 -92Z" fill="${WING}"/>${vest ? '' : `<g fill="${PEACH}">${dots(small ? FRONT_S : FRONT)}</g>`}`;
   if (body < 0) b = `<g transform="scale(-1 1)">${b}</g>`;
   // Перед грудьми, з того боку, куди дивиться птах.
-  const item = wear?.item ? `<g${(body || face) < 0 ? ' transform="scale(-1 1)"' : ''}>${wear.item}</g>` : '';
+  const item = wear?.item ? `<g${(body || face) < 0 ? ' transform="scale(-1 1)"' : ''}><g class="item">${wear.item}</g></g>` : '';
   let head = tuft ? TUFT : '';
   const hat = (art: string | undefined, tilt: number) => (art ? `<g transform="rotate(${tilt})">${art}</g>` : '');
   const skull = `<circle r="${hr}"/>`;
@@ -67,7 +69,7 @@ export function bird(x: number, y: number, h: number, o: Bird = {}) {
     head += hat(wear?.hatFront ?? wear?.hat, 0);
     head = `<g transform="translate(${hx * (body || 1)} ${hy}) rotate(${n(turn)})">${head}</g>`;
   }
-  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(k)})"><g class="bird"${id ? ` data-b="${esc(id)}"` : ''} fill="${DARK}">${b}<g class="head">${head}</g>${item}</g></g>`;
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(k)})"><g class="bird"${id ? ` data-b="${esc(id)}"` : ''}${wear?.act ? ` data-act="${wear.act}"` : ''} fill="${DARK}">${b}<g class="head">${head}</g>${item}</g></g>`;
 }
 /** Птах, що дивиться точно в точку (tx, ty). */
 export function aim(x: number, y: number, h: number, tx: number, ty: number, o: Bird = {}) {
@@ -93,6 +95,8 @@ const wire = (base: number, w: number, s: number, sw = 4) =>
 
 export type Perch = { id: string; name?: string; on: boolean; note?: string };
 export type FlockOpts = { you?: string; star?: string | null; look?: [number, number]; sing?: boolean; halo?: string; label?: string; you_label?: string; height?: number; kit?: Kit };
+/** Хто ближче до того, на що всі дивляться, той позаду: так річ у крилі не ховається за сусідом. */
+const stack = (all: [number, string][]) => all.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join('');
 /** Дріт із птахами. На телефоні ті самі птахи без імен, у рядах по вісім. */
 export function flock(list: Perch[], o: FlockOpts = {}) {
   const on = list.filter((p) => p.on);
@@ -101,11 +105,12 @@ export function flock(list: Perch[], o: FlockOpts = {}) {
   const draw = (ps: Perch[], w: number, base: number, sag: number, hb: number, x0: number, small: boolean, names: boolean, look: [number, number]) => {
     const step = ps.length > 1 ? (w - 2 * x0) / (ps.length - 1) : 0;
     let s = wire(base, w, sag, hb > 70 ? 4 : 3), late = '', text = '';
+    const crew: [number, string][] = [];
     ps.forEach((p, i) => {
       const x = ps.length > 1 ? x0 + i * step : w / 2, y = sagY(x, base, w, sag);
       if (!p.on) late += `<circle class="ring" cx="${n(x)}" cy="${n(y)}" r="${p.id === o.you ? 12 : hb > 70 ? 9 : 6}" fill="#fff" stroke="${PINK}" stroke-width="${p.id === o.you ? 4 : 3}"/>`;
       else if (p.id === star) late = bird(x, y, hb * 1.08, { body: o.sing ? 0 : 1, face: 0, look: o.sing ? [0, -0.7] : [0.1, -0.2], tuft: true, lid: 0, small, halo, sing: o.sing, id: p.id, wear: gear(o.kit, i, true) }) + late;
-      else s += aim(x, y, hb * SZ[i % 8]!, look[0], look[1], { small, halo, sing: o.sing && i % 2 === 0, id: p.id, wear: gear(o.kit, list.indexOf(p)) });
+      else crew.push([Math.abs(x - look[0]), aim(x, y, hb * SZ[i % 8]!, look[0], look[1], { small, halo, sing: o.sing && i % 2 === 0, id: p.id, wear: gear(o.kit, list.indexOf(p)) })]);
       if (names && p.name) {
         const mine = p.id === o.you, size = ps.length <= 9 ? 17 : 15, you = mine && o.you_label ? ` ${o.you_label}` : '';
         const nm = fit(p.name, step / size + (you ? 0.4 : 0) - wide(you));
@@ -113,7 +118,7 @@ export function flock(list: Perch[], o: FlockOpts = {}) {
         if (p.note) text += `<text x="${n(x)}" y="${n(y + 53)}" font-size="15" fill="#46574F">${esc(p.note)}</text>`;
       }
     });
-    return s + late + text;
+    return s + stack(crew) + late + text;
   };
   const names = list.some((p) => p.name), notes = list.some((p) => p.note), W = 1280, c = Math.max(1, list.length);
   const step = W / c, hb = Math.min(o.height ?? 140, step * 1.5), base = on.length ? hb * 1.32 + 4 : 34;
@@ -166,6 +171,7 @@ export function squads(list: Squad[], o: { look?: [number, number]; label?: stri
   const draw = (w: number, per: number, names: boolean, look: [number, number]) => {
     const rows = Math.ceil(list.length / per), cell = w / per, step = Math.min(cell / 6.4, 46), hb = step * 1.5, gap = hb * 1.36 + (names ? 40 : 18), sag = w > 500 ? 14 : 5;
     let s = '', late = '';
+    const crew: [number, string][] = [];
     for (let r = 0; r < rows; r++) {
       const base = r * gap + hb * 1.36 + 4;
       s += wire(base, w, sag, w > 500 ? 3.5 : 2.5);
@@ -175,12 +181,12 @@ export function squads(list: Squad[], o: { look?: [number, number]; label?: stri
           const x = mid + (k - 2) * step, y = sagY(x, base, w, sag), id = `${q.id}-${k}`;
           if (k >= q.on) late += `<circle class="ring" cx="${n(x)}" cy="${n(y)}" r="${hb > 50 ? 7 : hb > 30 ? 5 : 3.5}" fill="#fff" stroke="${PINK}" stroke-width="${hb > 30 ? 2.6 : 2}"/>`;
           else if (q.mine && k === 0) late += bird(x, y, hb * 1.1, { body: 0, face: 0, look: [0.1, -0.2], tuft: true, lid: 0, small: true, halo: PEACH, id, wear: gear(o.kit, 0, true) });
-          else s += aim(x, y, hb * SZ[(k + i * 3) % 8]!, look[0], look[1], { small: true, halo: PEACH, sing: o.sing && k % 2 === 0, id, wear: gear(o.kit, (r * per + i) * 3 + k) });
+          else crew.push([Math.abs(x - look[0]), aim(x, y, hb * SZ[(k + i * 3) % 8]!, look[0], look[1], { small: true, halo: PEACH, sing: o.sing && k % 2 === 0, id, wear: gear(o.kit, (r * per + i) * 5 + k) })]);
         }
         if (names && q.name) late += `<text x="${n(mid)}" y="${n(sagY(mid, base, w, sag) + 27)}" font-size="${per > 4 ? 15 : 17}" font-weight="${q.mine ? 700 : 500}">${esc(fit(q.name, (cell - 12) / (per > 4 ? 15 : 17)))}</text>`;
       });
     }
-    return [s + late, rows * gap + sag + 4] as const;
+    return [s + stack(crew) + late, rows * gap + sag + 4] as const;
   };
   const [big, bh] = draw(1280, list.length > 8 ? 8 : 4, named, o.look ?? [1010, -160]), [small, sh] = draw(390, list.length > 8 ? 4 : 2, false, [195, -200]);
   return svg(1280, bh, label, 'wide', big) + svg(390, sh, label, 'slim', small);

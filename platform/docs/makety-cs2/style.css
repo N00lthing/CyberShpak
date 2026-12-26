@@ -176,14 +176,27 @@ h2,h3{overflow-wrap:anywhere}
 /* повідомлення й діалог */
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:8;translate:-50% 0;background:var(--cherny);color:var(--bile);font-weight:600;border-radius:28px;padding:15px 24px;width:max-content;max-width:calc(100vw - 32px);transition:transform .22s var(--out),opacity .22s var(--out)}
 @starting-style{.toast{transform:translateY(16px);opacity:0}}.toast.bye{transform:translateY(16px);opacity:0}
-dialog{margin:auto;border:0;border-radius:32px;padding:28px;width:min(420px,calc(100vw - 32px));color:inherit;opacity:0;transform:scale(.97);transition:opacity .15s var(--out),transform .15s var(--out),overlay .15s allow-discrete,display .15s allow-discrete}
-dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;transform:scale(.97)}}dialog::backdrop{background:#14211D99}dialog p{font:700 20px/27px Rubik,sans-serif;margin-bottom:20px}dialog div{display:grid;gap:10px}
+dialog{margin:auto;border:0;border-radius:32px;padding:28px;width:min(420px,calc(100vw - 32px));color:inherit;opacity:0;transform:scale(.9);transition:opacity .15s var(--out),transform .15s var(--out),overlay .15s allow-discrete,display .15s allow-discrete}
+dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;transform:scale(.9)}}dialog::backdrop{background:#14211D99}dialog p{font:700 20px/27px Rubik,sans-serif;margin-bottom:20px}dialog div{display:grid;gap:10px}
 
 /* птахи */
 .flock text{text-anchor:middle;fill:var(--cherny)}
 .bird{transform-box:fill-box;transform-origin:50% 100%}.head{transform-box:fill-box;transform-origin:50% 60%}
 .land{animation:land .52s var(--out) backwards}@keyframes land{0%{transform:translate(-46px,-96px) rotate(-16deg);opacity:0}30%{opacity:1}72%{transform:translateY(0) scale(1.06,.93)}100%{transform:none}}
 .spot .bird{transform:translate(-20px,-46px);transition:transform .26s var(--out),opacity .12s linear}.spot.on .bird{transform:none}.spot .ring{transition:opacity .12s linear}
+
+/* дії птахів: ефекти над птахами, але під текстом, картками й кнопками */
+.hero,.band,.club-top,.winner{position:relative}.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.hero-t,.hero .chips,.hero .card,.band>div:first-child,.club-top>:not(.birds,.fx),.winner>:not(.birds,.fx){position:relative;z-index:1}
+
+/* переходи: утримання, позначка вкладки, надсилання, магніт, галочка */
+.hold{position:relative;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cherny);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s var(--out)}.hold.holding:before{transform:none;transition:transform .9s linear}
+dialog small{text-align:center;color:var(--tykhyi)}
+.top nav,.tabs{position:relative;isolation:isolate}.glide{position:absolute;z-index:-1;border:2px solid var(--cherny);border-radius:24px;background:var(--rozha)}.tabs .glide{background:var(--bile)}.gliding a[aria-current]{background:none!important;border-color:transparent!important}
+.btn[aria-busy=true]{position:relative;overflow:hidden}.btn[aria-busy=true]:after{content:"";position:absolute;left:0;bottom:0;width:40%;height:5px;border-radius:3px;background:currentColor;animation:sending 1.1s .25s var(--inout,ease-in-out) infinite backwards}@keyframes sending{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.btn.pull{transition:translate .2s var(--out),transform .14s var(--out),background-color .15s,border-color .15s,color .15s}
+.check input,.chip input{transition:scale .18s var(--out)}.check:active input,.chip:active input{scale:1.14 .84}
 
 .dev{position:fixed;right:12px;bottom:12px;z-index:7;background:#fff;border:2px dashed var(--pole);border-radius:16px;font-size:14px;line-height:20px;max-width:min(440px,calc(100vw - 24px))}.dev summary{padding:8px 14px;font-weight:600}.dev>div{padding:0 14px 14px;display:grid;gap:10px}.dev form{display:flex;flex-wrap:wrap;gap:6px}.dev select{min-height:36px;padding:4px 36px 4px 10px;width:auto;font-size:14px;border-radius:10px}.dev button{min-height:36px;padding:0 10px;border:1px solid var(--pole);border-radius:10px;background:#fff;font:600 13px Onest,sans-serif;cursor:pointer}
 
@@ -220,5 +233,5 @@ tr.me td:first-child{border-radius:16px 0 0 16px}tr.me td:last-child{border-radi
 .winner{padding-top:24px}.toast{width:calc(100vw - 32px);text-align:center}
 }
 @media(max-width:379px){.brand{font-size:18px;gap:7px}.brand img{width:38px}.side a{padding:0 6px;font-size:15px}.stat b{font-size:19px}.stat.card{padding:14px}.score{font-size:15px}.score th,.score td{padding-inline:4px}.score th:first-child{width:26px}.score th:not(.nm,:first-child),.score.g4 th:not(.nm,:first-child,:last-child){width:30px}.score th:last-child:not(.nm){width:50px}}
-@media(prefers-reduced-motion:reduce){.btn,.tie,.toast,dialog,.spot .bird,.more summary:after{transition-property:opacity,background-color,color,border-color}.btn:active,.tie:active{transform:none}.land{animation:appear .2s linear}.spot .bird{transform:none}}
+@media(prefers-reduced-motion:reduce){.btn,.tie,.toast,dialog,.spot .bird,.more summary:after{transition-property:opacity,background-color,color,border-color}.btn:active,.tie:active{transform:none}.btn[aria-busy=true]:after{animation:none;width:100%}.check:active input,.chip:active input{scale:none}.land{animation:appear .2s linear}.spot .bird{transform:none}}
 @keyframes appear{from{opacity:0}}

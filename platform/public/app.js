@@ -36,8 +36,10 @@ addEventListener('offline', () => offline(true));
 addEventListener('online', () => { offline(false); refresh(); });
 const hideToast = (p) => setTimeout(() => { p.classList.add('bye'); setTimeout(() => p.remove(), 250); }, 4500);
 
-/** Своє вікно підтвердження: його видно й у вбудованих браузерах, де звичайний confirm вимкнено. */
-function sure(text, yes) {
+/** Вікно виростає з кнопки, яку натиснули. */
+const from = (d, b) => { if (!b) return; const r = b.getBoundingClientRect(); d.style.transformOrigin = `${r.left + r.width / 2 - d.offsetLeft}px ${r.top + r.height / 2 - d.offsetTop}px`; };
+/** Своє вікно підтвердження: його видно й у вбудованих браузерах, де звичайний confirm вимкнено. hold: згоду треба потримати. */
+function sure(text, yes, by, hold) {
   const d = document.createElement('dialog'), p = document.createElement('p'), box = document.createElement('div');
   const btn = (t, cls) => Object.assign(document.createElement('button'), { type: 'button', className: `btn ${cls}`, textContent: t });
   const ok = btn(yes, ''), no = btn(T('Ні, повернутися', 'No, go back'), 'o');
@@ -45,12 +47,31 @@ function sure(text, yes) {
   box.append(ok, no); d.append(p, box); document.body.append(d);
   return new Promise((done) => {
     let r = false;
-    ok.onclick = () => { r = true; d.close(); };
+    const agree = () => { r = true; d.close(); };
+    if (hold) holding(ok, agree); else ok.onclick = agree;
     no.onclick = () => d.close();
     d.onclick = (e) => { if (e.target === d) d.close(); };
     d.onclose = () => { done(r); setTimeout(() => d.remove(), 200); };
     d.showModal();
+    from(d, by);
     no.focus();
+  });
+}
+
+/** Утримання замість дотику. З клавіатури й екранного читача досить звичайного натискання, а кому важко тримати, той натискає вдруге. */
+function holding(b, done) {
+  const hint = Object.assign(document.createElement('small'), { textContent: T('Натисніть і потримайте секунду.', 'Press and hold for a second.'), role: 'status' });
+  let t = 0, full = false, short = 0;
+  const stop = () => { clearTimeout(t); b.classList.remove('holding'); };
+  b.classList.add('hold');
+  b.after(hint);
+  b.addEventListener('pointerdown', (e) => { if (e.button) return; full = false; b.classList.add('holding'); t = setTimeout(() => { full = true; stop(); done(); }, 900); });
+  for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+  b.addEventListener('click', (e) => {
+    if (full) return;
+    if (!e.detail || short++) { done(); return; }
+    hint.textContent = T('Потримайте довше або натисніть ще раз.', 'Hold longer, or press once more.');
   });
 }
 
@@ -60,7 +81,7 @@ document.addEventListener('submit', async (e) => {
   const ask = b?.dataset.sure ?? f.dataset.sure;
   if (ask && !f.dataset.ok) {
     e.preventDefault();
-    if (await sure(ask, b?.textContent.trim() || T('Так', 'Yes'))) { f.dataset.ok = '1'; f.requestSubmit(b ?? undefined); }
+    if (await sure(ask, b?.textContent.trim() || T('Так', 'Yes'), b, 'hold' in f.dataset || 'hold' in (b?.dataset ?? {}))) { f.dataset.ok = '1'; f.requestSubmit(b ?? undefined); }
     return;
   }
   if (f.dataset.sent) { e.preventDefault(); return; } // друге натискання нічого не надсилає
@@ -154,9 +175,38 @@ async function shrink(input) {
   txt.textContent = T('Замінити знімок', 'Replace the screenshot');
 }
 
+/** Позначка вкладки переїжджає зі старого місця на нове, навіть коли сторінка завантажилася заново. */
+const pills = {};
+function glide(nav) {
+  const a = $('[aria-current]', nav), key = $$('a', nav).map((x) => x.getAttribute('href')).join(' ');
+  if (!a || !a.offsetWidth) return;
+  const now = [a.offsetLeft, a.offsetWidth, a.getAttribute('href')];
+  let was = pills[key];
+  try { was ??= JSON.parse(sessionStorage.getItem('pill') ?? '{}')[key]; } catch { /* сховища немає: просто не рухаємо */ }
+  pills[key] = now;
+  try { sessionStorage.setItem('pill', JSON.stringify(pills)); } catch { /* те саме */ }
+  if (!was || was[2] === now[2] || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const g = document.createElement('i'), px = (l, w) => ({ left: `${l}px`, width: `${w}px` }), l = Math.min(was[0], now[0]), end = Math.max(was[0] + was[1], now[0] + now[1]);
+  g.className = 'glide'; g.style.top = `${a.offsetTop}px`; g.style.height = `${a.offsetHeight}px`;
+  nav.classList.add('gliding'); nav.prepend(g);
+  const stop = () => { g.remove(); nav.classList.remove('gliding'); };
+  g.animate([px(was[0], was[1]), { ...px(l, end - l), offset: 0.45 }, px(now[0], now[1])], { duration: 280, easing: 'cubic-bezier(.77,0,.175,1)' }).finished.then(stop, stop);
+}
+// Головна кнопка ледь тягнеться до курсора. Лише для миші.
+if (matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches) {
+  let pull = null;
+  addEventListener('pointermove', (e) => {
+    const b = $('.card.now .btn:not(.o,.t,:disabled)'), r = b?.getBoundingClientRect();
+    const dx = r ? e.clientX - r.left - r.width / 2 : 0, dy = r ? e.clientY - r.top - r.height / 2 : 0, on = r && Math.abs(dx) < r.width / 2 + 36 && Math.abs(dy) < r.height / 2 + 36;
+    if (pull && (pull !== b || !on)) { pull.style.translate = ''; pull = null; }
+    if (on) { pull = b; b.classList.add('pull'); b.style.translate = `${(dx / (r.width / 2 + 36)) * 7}px ${(dy / (r.height / 2 + 36)) * 6}px`; }
+  }, { passive: true });
+}
+
 function setup() {
   // Обрана вкладка завжди на видноті, навіть коли всі не вміщуються.
   $$('.tabs,.top nav').forEach((n) => { const a = $('[aria-current]', n); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; });
+  $$('.top nav,.tabs').forEach(glide);
   setTimers();
   $$('form[data-auto]').forEach((f) => f.addEventListener('change', () => f.requestSubmit()));
   $$('form[data-places]').forEach(places);
