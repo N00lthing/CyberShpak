@@ -54,7 +54,7 @@ app.use(csrf());
 app.use(bodyLimit({ maxSize: 4 * 1024 * 1024, onError: () => { throw new Oops('Файл завеликий.', 'The file is too large.'); } }));
 app.use(async (c, next) => {
   const lang = getCookie(c, 'lang') === 'en' ? 'en' : 'uk', url = new URL(c.req.url), isDev = c.env.DEV === '1' && isLocal(c);
-  const v: View = { lang, user: null, now: Date.now(), path: url.pathname + url.search, dev: isDev, _: (ua, en) => (lang === 'uk' ? ua : en) };
+  const v: View = { lang, user: null, now: Date.now(), path: url.pathname + url.search, dev: isDev, test: c.env.TEST === '1', _: (ua, en) => (lang === 'uk' ? ua : en) };
   c.set('v', v);
   v.user = await auth.userBySession(c.env.DB, getCookie(c, 'sid'));
   if (isDev) {
@@ -68,6 +68,7 @@ app.use(async (c, next) => {
   }
   await next();
   c.header('cache-control', 'private, no-store');
+  if (v.test) c.header('x-robots-tag', 'noindex, nofollow');
 });
 
 app.onError((e, c) => {

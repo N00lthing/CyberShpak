@@ -12,6 +12,8 @@ export type Env = {
   FACEIT_CLIENT_ID?: string; FACEIT_CLIENT_SECRET?: string;
   /** '1' вмикає тестовий вхід і перемотування часу. Працює лише на localhost. */
   DEV?: string;
+  /** '1' на тестовій адресі: смужка про вигадані дані й заборона пошуковикам. Входу без ключів не відкриває. */
+  TEST?: string;
 };
 export const SESSION_DAYS = 30;
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');

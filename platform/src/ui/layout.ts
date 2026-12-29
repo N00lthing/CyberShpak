@@ -5,7 +5,7 @@ export type Html = ReturnType<typeof html>;
 export type Kid = Html | string | number | false | null | undefined | Kid[];
 export type Lang = 'uk' | 'en';
 /** Усе, що сторінка знає про запит. */
-export type View = { lang: Lang; user: User | null; now: number; path: string; dev: boolean; _: (ua: string, en: string) => string; users?: { id: number; battletag: string; is_admin: number }[]; notice?: string; cs2?: boolean };
+export type View = { lang: Lang; user: User | null; now: number; path: string; dev: boolean; test?: boolean; _: (ua: string, en: string) => string; users?: { id: number; battletag: string; is_admin: number }[]; notice?: string; cs2?: boolean };
 export const svg = (s: string) => raw(s);
 export { html };
 
@@ -16,7 +16,14 @@ export const nb = (t: string) => t
   .replace(/ (A|B|\d{1,2})(?![\p{L}\d:.,])/gu, `${NB}$1`)
   .replace(/(\d) (?=(з|із|of|місць|місця|очок|очка|очко)(?!\p{L}))/gu, `$1${NB}`);
 
-const f = (lang: Lang, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang === 'uk' ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', ...o });
+/** Створити форматувальник дати дорожче, ніж уся інша сторінка, тому тримаємо готові. */
+const formats = new Map<string, Intl.DateTimeFormat>();
+const f = (lang: Lang, o: Intl.DateTimeFormatOptions) => {
+  const key = lang + Object.values(o).join();
+  let x = formats.get(key);
+  if (!x) formats.set(key, x = new Intl.DateTimeFormat(lang === 'uk' ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', ...o }));
+  return x;
+};
 export const time = (ms: number) => f('uk', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
 export function day(v: View, ms: number) {
   const p = Object.fromEntries(f(v.lang, { weekday: 'short', day: 'numeric', month: 'long' }).formatToParts(ms).map((x) => [x.type, x.value]));
@@ -33,12 +40,12 @@ export function page(v: View, title: string, on: 'list' | 'my' | 'profile' | 'cl
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · ${_('Кібер-Шпак', 'Cyber Shpak')}</title>
-<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="/logo.png">
+${v.test ? raw('<meta name="robots" content="noindex">') : ''}<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="/logo.png">
 <link rel="preload" href="/fonts/rubik-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/flock.js" defer></script>
 </head>
 <body${o.live ? raw(' data-live') : ''}>
-<a class="skip" href="#main">${_('До вмісту', 'Skip to content')}</a>
+${v.test ? html`<p class="trial">${_('Тестова версія. Люди й результати вигадані.', 'Test version. People and results are made up.')}</p>` : ''}<a class="skip" href="#main">${_('До вмісту', 'Skip to content')}</a>
 <header class="top">
   <a class="brand" href="/"><img src="/logo.png" alt="" width="54" height="45"><span>${_('Кібер-Шпак', 'Cyber Shpak')}</span></a>
   <nav aria-label="${_('Головне меню', 'Main menu')}">${link('list', '/', _('Турніри', 'Tournaments'))}${user ? [link('my', '/my', _('Мій турнір', 'My tournament')), link('profile', '/profile', _('Профіль', 'Profile'))] : ''}${user?.is_admin ? link('club', '/club', _('Клуб', 'Club')) : ''}</nav>

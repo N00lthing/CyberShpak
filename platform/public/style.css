@@ -198,6 +198,7 @@ dialog small{text-align:center;color:var(--tykhyi)}
 .btn.pull{transition:translate .2s var(--out),transform .14s var(--out),background-color .15s,border-color .15s,color .15s}
 .check input,.chip input{transition:scale .18s var(--out)}.check:active input,.chip:active input{scale:1.14 .84}
 
+.trial{background:var(--cherny);color:var(--bile);font-weight:600;font-size:15px;line-height:20px;text-align:center;padding:10px 20px}
 .dev{position:fixed;right:12px;bottom:12px;z-index:7;background:#fff;border:2px dashed var(--pole);border-radius:16px;font-size:14px;line-height:20px;max-width:min(440px,calc(100vw - 24px))}.dev summary{padding:8px 14px;font-weight:600}.dev>div{padding:0 14px 14px;display:grid;gap:10px}.dev form{display:flex;flex-wrap:wrap;gap:6px}.dev select{min-height:36px;padding:4px 36px 4px 10px;width:auto;font-size:14px;border-radius:10px}.dev button{min-height:36px;padding:0 10px;border:1px solid var(--pole);border-radius:10px;background:#fff;font:600 13px Onest,sans-serif;cursor:pointer}
 
 @media(hover:hover) and (pointer:fine){.tie:hover{border-color:var(--cherny)}}
