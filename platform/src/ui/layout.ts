@@ -19,7 +19,7 @@ export const nb = (t: string) => t
 /** Створити форматувальник дати дорожче, ніж уся інша сторінка, тому тримаємо готові. */
 const formats = new Map<string, Intl.DateTimeFormat>();
 const f = (lang: Lang, o: Intl.DateTimeFormatOptions) => {
-  const key = lang + Object.values(o).join();
+  const key = lang + JSON.stringify(o);
   let x = formats.get(key);
   if (!x) formats.set(key, x = new Intl.DateTimeFormat(lang === 'uk' ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', ...o }));
   return x;
