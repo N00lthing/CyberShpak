@@ -1,6 +1,7 @@
 // Вигадані дані для тестової адреси: node scripts/seed-test.ts seed.sql
 // Два турніри, що відбулися тиждень тому, і два з відкритим набором. Складаються тими самими діями, що й на сайті. Сеансів входу у файлі немає.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
 import app from '../src/index.ts';
 import { openSession, type Env } from '../src/auth.ts';
@@ -8,7 +9,7 @@ import { SCENES, type Role, type Tools } from '../prototype/scenes.ts';
 
 const out = process.argv[2] ?? 'seed.sql', read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TABLES = ['users', 'tournaments', 'entries', 'games', 'seats', 'disputes', 'log', 'teams', 'members', 'matches', 'seekers'];
-const p = await getPlatformProxy<Env>({ persist: false, configPath: new URL('../wrangler.jsonc', import.meta.url).pathname });
+const p = await getPlatformProxy<Env>({ persist: false, configPath: fileURLToPath(new URL('../wrangler.jsonc', import.meta.url)) });
 const DB = p.env.DB, env = { DB, DEV: '1' };
 /** Крапка з комою всередині рядка не ділить запит. */
 const run = async (sql: string) => { for (const s of sql.replace(/--.*$/gm, '').match(/(?:'(?:[^']|'')*'|[^';])+/g) ?? []) if (s.trim()) await DB.prepare(s).run(); };
